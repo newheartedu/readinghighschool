@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中五合一閱讀 Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            color: #1e293b;
+        }
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .main-container { max-width: 900px; width: 100%; }
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1); }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 12px 28px; border-radius: 9999px; font-weight: 700;
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+            border: none; cursor: pointer;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4); }
+        .btn:disabled { background: #bdc3c7; cursor: not-allowed; transform: none; box-shadow: none; opacity: 0.7; }
+        .btn-secondary {
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            box-shadow: 0 4px 15px rgba(102, 166, 255, 0.3);
+        }
+         .btn-accent {
+            background: linear-gradient(135deg, #ff8a65 0%, #ff5252 100%);
+            box-shadow: 0 4px 15px rgba(255, 82, 82, 0.3);
+        }
+        .btn-green {
+            background: linear-gradient(135deg, #2ecc71 0%, #28b463 100%);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+        .btn-outline {
+            background: transparent; border: 2px solid #667eea; color: #667eea;
+            box-shadow: none;
+        }
+        .btn-outline:hover { background: #667eea; color: white; }
+        .input-text { border: 2px solid #d1d5db; border-radius: 12px; padding: 10px 16px; font-size: 1.1rem; transition: all 0.3s ease; }
+        .input-text:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2); }
+        .pokemon-card { background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%); border: 2px solid #ff9a8b; color: #3d4852; animation: fadeIn 1s ease-in-out; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+        .modal.show { opacity: 1; visibility: visible; }
+        .speaker-btn { background: none; border: none; cursor: pointer; padding: 8px; transition: transform 0.2s ease; }
+        .speaker-btn:hover { transform: scale(1.2); }
+        
+        /* Museum & Badge Styles */
+        .museum-display { background-color: rgba(226, 232, 240, 0.5); }
+        .museum-item { display: flex; flex-direction: column; align-items: center; position: relative; }
+        .museum-item .item-image { position: relative; transition: transform 0.3s ease; z-index: 1; }
+        .museum-item:hover .item-image { transform: scale(1.1) translateY(-5px); }
+        .museum-item .plinth { width: 80%; height: 20px; background: #d4d4d8; border-radius: 4px; margin-top: -10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1) inset; }
+        .museum-item .spotlight { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 150%; height: 150%; background: radial-gradient(circle, rgba(255, 255, 220, 0.4) 0%, rgba(255, 255, 255, 0) 60%); border-radius: 50%; z-index: 0; }
+        .museum-item .item-label { margin-top: 0.75rem; font-weight: 600; color: #475569; background: rgba(255,255,255,0.7); padding: 2px 10px; border-radius: 99px; font-size: 0.8rem; }
+        .badge-item { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: fadeIn 0.5s; }
+        .badge-svg { width: 64px; height: 64px; }
+        .badge-name { font-weight: 500; font-size: 0.9rem; color: #334155; }
+
+        #persistent-nav {
+             transition: opacity 0.3s, visibility 0.3s;
+        }
+        #persistent-nav .nav-btn { flex-grow: 1; padding: 8px 12px; font-size: 0.8rem; background: linear-gradient(135deg, #a8b2e4 0%, #92a2d8 100%); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        #persistent-nav .nav-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transform: scale(1.05); font-weight: bold; }
+        
+        /* Flashcard Styles */
+        #flashcard-container { perspective: 1000px; }
+        #flashcard { width: 100%; max-width: 400px; height: 250px; position: relative; transform-style: preserve-3d; transition: transform 0.6s; cursor: pointer; }
+        #flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); overflow-y: auto; }
+        #flashcard-front { background: linear-gradient(135deg, #ffffff 0%, #f0f3f7 100%); }
+        #flashcard-back { 
+            background: linear-gradient(135deg, #373b44 0%, #283048 100%); 
+            color: #e2e8f0; 
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            align-items: flex-start;
+            text-align: left;
+            padding: 24px;
+        }
+        .flashcard-chinese-def {
+            font-size: 1.75rem; /* 28px */
+            margin-bottom: 0.75rem; /* 12px */
+            color: #ffffff;
+        }
+        .flashcard-info-item {
+            margin-top: 0.75rem; /* 12px */
+            width: 100%;
+        }
+        .flashcard-info-en {
+            font-size: 1.125rem; /* 18px */
+            line-height: 1.5;
+        }
+        .flashcard-info-zh {
+            font-size: 1rem; /* 16px */
+            color: #a0aec0; /* Lighter gray for translation */
+            line-height: 1.5;
+        }
+        .flashcard-pos-variant {
+            font-size: 1.125rem; /* 18px */
+            line-height: 1.5;
+        }
+
+
+        /* Matching Game Styles */
+        .match-card {
+            background: linear-gradient(135deg, #f0f3f7 0%, #dbe1e8 100%);
+            border-radius: 12px;
+            padding: 1rem;
+            aspect-ratio: 3 / 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .match-card:hover { transform: translateY(-4px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .match-card.selected {
+            background: linear-gradient(135deg, #a8c0ff 0%, #66a6ff 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        .match-card.matched {
+            background: linear-gradient(135deg, #a1ffce 0%, #faffd1 100%);
+            color: #264653;
+            cursor: default;
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        .match-card.mismatched {
+            background: linear-gradient(135deg, #ff8a65 0%, #ff5252 100%);
+            color: white;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+
+        /* Scramble Game Styles */
+        .letter-btn { padding: 0; width: 48px; height: 48px; font-size: 1.5rem; line-height: 1; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .letter-btn:disabled { opacity: 0.3 !important; background: #9ca3af !important; transform: none !important; box-shadow: none !important; }
+        #scramble-answer-display { letter-spacing: 0.2em; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* Checkbox Styles for Sheet Config */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .checkbox-wrapper:hover {
+            background: #e5e7eb;
+        }
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        /* Print specific styles for preview mostly, real print CSS is injected */
+        .sheet-page {
+            border-bottom: 4px dashed #ccc;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+        }
+        .sheet-page:last-child {
+            border-bottom: none;
+        }
+        
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4">
+
+    <div id="main-app" class="main-container mx-auto p-4 md:p-6 space-y-6">
+        <header class="card p-4 flex flex-col sm:flex-row justify-between items-center w-full">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2 sm:mb-0 font-poppins">高中五合一閱讀 Pro</h1>
+            <div class="flex items-center space-x-4 text-lg font-semibold">
+                <button id="sound-toggle-btn" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                    <!-- SVG will be controlled by JS -->
+                </button>
+                <div><span class="text-gray-600">總積分:</span> <span id="total-score" class="font-poppins text-purple-600 text-xl">0</span></div>
+            </div>
+        </header>
+
+        <div id="persistent-nav" class="hidden flex flex-wrap gap-2 mb-2 p-4 bg-slate-200/60 rounded-xl"></div>
+
+        <!-- Main Content (Homepage) -->
+        <div id="main-content" class="w-full space-y-6">
+            <div class="card p-8 text-center">
+                 <h2 class="text-3xl font-bold text-slate-800 mb-2 font-poppins">歡迎，寶可夢訓練家！</h2>
+                 <p class="text-slate-600 mb-6">在這裡磨練你的英文技巧，成為真正的寶可夢大師。</p>
+                 <p class="mb-8 text-indigo-600 font-semibold leading-relaxed">
+                    🏆 <span class="font-bold text-amber-500">每50分</span> = 1隻寶可夢<br>
+                    🌟 <span class="font-bold text-sky-500">首次完成一種遊戲</span> = 1顆榮譽寶貝球
+                 </p>
+                 <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="open-museum-btn" class="btn">進入收藏博物館</button>
+                 </div>
+            </div>
+
+            <div class="card p-6" id="learning-section">
+                <div class="text-center mb-6">
+                    <label for="lesson-select" class="text-lg font-semibold mr-2">選擇回數：</label>
+                    <select id="lesson-select" class="w-full sm:w-auto p-2 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors">
+                        <!-- Options will be dynamically generated here -->
+                    </select>
+                </div>
+                <h2 class="text-2xl font-bold text-center mb-4 text-purple-700 font-poppins">學習工具</h2>
+                 <div class="flex justify-center flex-wrap gap-4">
+                    <button id="show-vocab-list-btn" class="btn btn-secondary">單字列表</button>
+                    <button id="start-flashcards-btn" class="btn btn-secondary">單字閃卡</button>
+                    <button id="generate-sheet-btn" class="btn btn-accent">生成複習卷</button>
+                </div>
+            </div>
+
+            <div class="card p-6" id="quiz-section">
+                <h2 class="text-2xl font-bold text-center mb-4 text-purple-700 font-poppins">開始測驗</h2>
+                <div id="quiz-options" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+        
+        <!-- Vocab List Container -->
+        <div id="vocab-list-container" class="w-full space-y-6 hidden"></div>
+
+        <!-- Museum Container -->
+        <div id="museum-container" class="w-full space-y-6 hidden">
+             <div class="card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-700 font-poppins">收藏博物館</h2>
+                    <button id="close-museum-btn" class="btn btn-secondary !py-2 !px-4">返回主選單</button>
+                </div>
+                <div class="museum-display space-y-8 p-4 rounded-xl">
+                     <div>
+                        <h3 class="text-2xl font-bold text-center mb-4 text-purple-700">我的榮譽寶貝球</h3>
+                        <div id="badge-collection" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-y-6 gap-x-2 min-h-[80px]"></div>
+                    </div>
+                    <hr class="border-gray-300">
+                    <div>
+                        <h3 class="text-2xl font-bold text-center mb-4 text-purple-700">我的寶可夢夥伴</h3>
+                        <div id="pokemon-collection" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-y-6 gap-x-2 min-h-[120px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flashcard Container -->
+        <div id="flashcard-container" class="w-full space-y-4 hidden flex-col items-center">
+            <h2 class="text-2xl font-bold text-purple-700 font-poppins">單字閃卡</h2>
+             <div class="w-full max-w-md mx-auto mb-2 text-center">
+                <label for="flashcard-lesson-select" class="text-lg font-semibold mr-2">選擇回數：</label>
+                <select id="flashcard-lesson-select" class="p-2 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors bg-white">
+                    <!-- Options will be dynamically generated here -->
+                </select>
+            </div>
+            <div id="flashcard" onclick="this.classList.toggle('flipped')">
+                <div id="flashcard-front" class="flashcard-face">
+                     <p id="flashcard-front-text" class="text-4xl font-bold"></p>
+                     <button id="flashcard-speaker-btn" class="speaker-btn mt-4"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></button>
+                </div>
+                <div id="flashcard-back" class="flashcard-face">
+                     <!-- Content generated by JS -->
+                </div>
+            </div>
+            <p id="flashcard-progress" class="font-semibold"></p>
+            <div class="flex items-center space-x-4">
+                <button id="prev-card-btn" class="btn">&lt; 上一張</button>
+                <button id="next-card-btn" class="btn">下一張 &gt;</button>
+            </div>
+             <button id="close-flashcards-btn" class="btn btn-outline mt-4">返回主選單</button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="card p-6 hidden">
+             <div class="flex justify-between items-start mb-4">
+                 <div class="flex items-center gap-4">
+                    <h2 id="quiz-title" class="text-2xl font-bold text-purple-700"></h2>
+                    <div class="hidden sm:block">
+                        <label for="quiz-lesson-select" class="text-sm font-semibold mr-1">回數：</label>
+                        <select id="quiz-lesson-select" class="p-1 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-purple-500 transition-colors bg-white text-sm"></select>
+                    </div>
+                </div>
+                <div id="quiz-stats" class="text-lg font-medium text-gray-700 text-right flex-shrink-0">
+                    <p>進度: <span id="current-q-display">0</span> / <span id="total-questions-display">0</span></p>
+                    <p>得分: <span id="correct-answers-display" class="text-green-600 font-bold">0</span></p>
+                </div>
+            </div>
+            <div id="quiz-content" class="text-center space-y-4">
+                <p id="quiz-context" class="text-lg text-gray-600 italic bg-gray-100 p-3 rounded-lg"></p>
+                <div id="quiz-prompt-container" class="flex items-center justify-center text-2xl font-bold min-h-[64px]"><p id="quiz-prompt"></p><button id="speaker-btn" class="speaker-btn hidden ml-2"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></button></div>
+                <input type="text" id="user-input" class="input-text w-full sm:w-2/3 md:w-1/2 mx-auto text-center block" placeholder="輸入你的答案..." onkeypress="handleKeyPress(event)">
+                <div id="quiz-options-grid" class="grid grid-cols-2 gap-4 max-w-md mx-auto"></div>
+
+                <!-- Scramble Game UI -->
+                <div id="scramble-answer-container" class="hidden w-full max-w-md mx-auto text-center space-y-3">
+                    <div id="scramble-answer-display" class="bg-gray-200 p-4 rounded-lg text-3xl font-bold tracking-widest min-h-[68px] w-full flex items-center justify-center"></div>
+                    <div id="scramble-options-grid" class="grid grid-cols-6 gap-2 w-full"></div>
+                    <div class="flex justify-center gap-4">
+                        <button id="scramble-clear-btn" class="btn btn-accent !py-2 !px-5">全部清除</button>
+                        <button id="scramble-backspace-btn" class="btn btn-accent !py-2 !px-5">清除一個字母</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-center items-center flex-wrap gap-4 pt-4">
+                    <button id="checkBtn" class="btn btn-green">檢查答案</button>
+                    <button id="hintBtn" class="btn btn-green hidden">提示</button>
+                    <button id="speakHintBtn" class="btn btn-accent hidden !py-3 !px-5 text-sm">字母發音提示</button>
+                </div>
+                <div id="quiz-result" class="result-message text-xl font-bold mt-2 min-h-[32px]"></div>
+                <div id="quiz-explanation" class="text-md text-slate-700 mt-2 p-3 bg-slate-100 rounded-lg hidden"></div>
+                <div id="pokemon-reward" class="hidden flex-col items-center mt-4 text-center p-6 pokemon-card rounded-xl"></div>
+            </div>
+            <div id="quiz-footer" class="flex justify-center items-center flex-wrap gap-4 pt-6 mt-4 border-t border-gray-200">
+                <button id="prevQuestionBtn" class="btn btn-warning">上一題</button>
+                <button id="return-home-btn" class="btn btn-outline">放棄</button>
+                <button id="endQuizBtn" class="btn hidden">完成測驗</button>
+                <button id="nextQuestionBtn" class="btn btn-warning">下一題</button>
+            </div>
+        </div>
+
+        <!-- Matching Game Container -->
+        <div id="matching-container" class="card p-6 hidden">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-4">
+                    <h2 id="matching-title" class="text-2xl font-bold text-purple-700"></h2>
+                    <div class="hidden sm:block">
+                        <label for="matching-lesson-select" class="text-sm font-semibold mr-1">回數：</label>
+                        <select id="matching-lesson-select" class="p-1 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-purple-500 transition-colors bg-white text-sm"></select>
+                    </div>
+                </div>
+                <div id="matching-stats" class="text-lg font-medium text-gray-700 text-right flex-shrink-0">
+                    <p>已配對: <span id="pairs-found-display">0</span> / <span id="total-pairs-display">0</span></p>
+                    <p>得分: <span id="matching-score-display" class="text-green-600 font-bold">0</span></p>
+                </div>
+            </div>
+            <div id="matching-grid" class="grid grid-cols-4 gap-4 my-4"></div>
+            <div id="matching-summary" class="hidden flex-col items-center mt-4 text-center p-6 pokemon-card rounded-xl"></div>
+            <div id="matching-footer" class="flex justify-center items-center space-x-4 pt-6 mt-4 border-t border-gray-200">
+                <button id="endMatchingGameBtn" class="btn hidden">完成</button>
+            </div>
+        </div>
+
+    </div>
+    
+    <div id="confirm-modal" class="modal"><div class="card p-8 w-11/12 max-w-md text-center space-y-6"><h3 id="confirm-message" class="text-xl font-semibold"></h3><div class="flex justify-center gap-4"><button id="confirm-cancel" class="btn btn-secondary">取消</button><button id="confirm-ok" class="btn">確定</button></div></div></div>
+
+    <!-- Sheet Configuration Modal -->
+    <div id="sheet-config-modal" class="modal">
+        <div class="card p-6 w-11/12 max-w-2xl text-left space-y-4 bg-white">
+            <h2 class="text-2xl font-bold text-center text-purple-700 mb-4">複習卷設定</h2>
+            <p class="text-gray-600 mb-2 text-center">請勾選要包含在試卷中的回數 (可多選)：</p>
+            <div class="flex justify-center mb-2">
+                 <button id="select-all-rounds" class="text-sm text-blue-600 hover:underline mr-4">全選</button>
+                 <button id="deselect-all-rounds" class="text-sm text-blue-600 hover:underline">全不選</button>
+            </div>
+            <div id="round-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[50vh] overflow-y-auto p-2">
+                <!-- Checkboxes generated by JS -->
+            </div>
+            <div class="flex justify-center gap-4 pt-4 border-t mt-4">
+                <button id="cancel-sheet-config" class="btn btn-secondary">取消</button>
+                <button id="confirm-generate-sheet" class="btn btn-accent">產生試卷</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sheet-modal" class="modal">
+        <div class="card p-6 w-11/12 max-w-4xl text-left space-y-4 overflow-y-auto max-h-[90vh] bg-white">
+            <div id="sheet-content"></div>
+            <div class="flex justify-end gap-4 pt-4 border-t no-print">
+                <button id="close-sheet-modal" class="btn btn-secondary">關閉</button>
+                <button id="print-sheet-btn" class="btn">在新視窗列印</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- <div id="printable-sheet" class="hidden bg-white"></div> REMOVED: Now using new window -->
+
+    <script>
+        // --- DATA SECTION ---
+        const vocabularies = {
+            round1: [
+                { english: "chat", chinese: "聊天" },
+                { english: "field trip", chinese: "校外教學" },
+                { english: "vividly", chinese: "生動鮮明地" },
+                { english: "stressful", chinese: "充滿壓力的" },
+                { english: "means", chinese: "方式" },
+                { english: "transportation", chinese: "交通" },
+                { english: "carriage", chinese: "馬車" },
+                { english: "vehicle", chinese: "車輛" },
+                { english: "steel", chinese: "鋼" },
+                { english: "classic", chinese: "經典的" },
+                { english: "come into existence", chinese: "出現、開始存在" },
+                { english: "when it comes to", chinese: "提及" },
+                { english: "eye-catching", chinese: "引人注目的" },
+                { english: "motorized", chinese: "機動的、馬達的" }
+            ],
+            round2: [
+                { english: "shiny", chinese: "閃亮的" },
+                { english: "talented", chinese: "有才華的" },
+                { english: "the envy of", chinese: "是……所羡慕的對象" },
+                { english: "slender", chinese: "苗條的、纖瘦的" },
+                { english: "figure", chinese: "身材" },
+                { english: "release", chinese: "發行" },
+                { english: "wipe off", chinese: "擦掉" },
+                { english: "put on", chinese: "穿、戴上、擦上" },
+                { english: "gradually", chinese: "逐漸地" },
+                { english: "sink", chinese: "下沉" },
+                { english: "not necessarily", chinese: "不一定" },
+                { english: "remind", chinese: "提醒" },
+                { english: "consider", chinese: "認為" },
+                { english: "blonde", chinese: "金髮的" },
+                { english: "tanned", chinese: "古銅色的" },
+                { english: "stereotype", chinese: "刻板印象" },
+                { english: "makeup", chinese: "化妝、妝容" },
+                { english: "plastic surgery", chinese: "整型手術" }
+            ],
+            round3: [
+                { english: "go through", chinese: "經歷" },
+                { english: "recently", chinese: "最近地" },
+                { english: "engage in", chinese: "從事" },
+                { english: "cost an arm and a leg", chinese: "花費高昂" },
+                { english: "perform", chinese: "做、執行" },
+                { english: "require", chinese: "要求、需要" },
+                { english: "mat", chinese: "軟墊" },
+                { english: "necessary", chinese: "必要的" },
+                { english: "gym", chinese: "健身房" },
+                { english: "muscle", chinese: "肌肉" },
+                { english: "position", chinese: "位置" },
+                { english: "achieve", chinese: "達到" },
+                { english: "goal", chinese: "目標" },
+                { english: "bend", chinese: "彎曲" },
+                { english: "elbow", chinese: "手肘" },
+                { english: "tighten", chinese: "緊縮" },
+                { english: "or so", chinese: "大約" },
+                { english: "support", chinese: "支撐" },
+                { english: "degree", chinese: "度" },
+                { english: "limb", chinese: "四肢" },
+                { english: "flat", chinese: "平坦的" },
+                { english: "tummy", chinese: "肚子" },
+                { english: "shortcut", chinese: "捷徑" },
+                { english: "plank", chinese: "棒式軸撐(或撐舉運動)" },
+                { english: "workout", chinese: "健身" },
+                { english: "professional", chinese: "專業人士" },
+                { english: "intense", chinese: "強烈的" },
+                { english: "pushup", chinese: "伏地挺身" },
+                { english: "extend", chinese: "延伸" },
+                { english: "torso", chinese: "軀幹" },
+                { english: "abdominal", chinese: "腹部的" },
+                { english: "rotate", chinese: "轉動" }
+            ],
+            round4: [
+                { english: "decade", chinese: "十年" },
+                { english: "claim", chinese: "宣稱" },
+                { english: "spread", chinese: "散布、傳染" },
+                { english: "victim", chinese: "受害者" },
+                { english: "spit", chinese: "吐出" },
+                { english: "risk", chinese: "風險" },
+                { english: "exchange", chinese: "交換" },
+                { english: "survive", chinese: "存活" },
+                { english: "in contrast", chinese: "相較之下" },
+                { english: "contact", chinese: "接觸" },
+                { english: "poison", chinese: "毒" },
+                { english: "separate", chinese: "分開的" },
+                { english: "virus", chinese: "病毒" },
+                { english: "biologist", chinese: "生物學家" },
+                { english: "infect", chinese: "感染" },
+                { english: "stable fly", chinese: "螫蠅" },
+                { english: "scrape", chinese: "刮、擦" },
+                { english: "unique", chinese: "獨一無二的" },
+                { english: "digest", chinese: "消化" },
+                { english: "inject", chinese: "注射" }
+            ],
+            round5: [
+                { english: "try one's hand at", chinese: "動手嘗試" },
+                { english: "bump", chinese: "腫塊" },
+                { english: "process", chinese: "過程" },
+                { english: "survival", chinese: "生存的" },
+                { english: "expert", chinese: "專家" },
+                { english: "instead of", chinese: "反而不是……取而代之" },
+                { english: "suggest", chinese: "建議" },
+                { english: "include", chinese: "包含、涵蓋" },
+                { english: "point out", chinese: "指出" },
+                { english: "protect", chinese: "保護" },
+                { english: "on the contrary", chinese: "相反地" },
+                { english: "develop", chinese: "培養" },
+                { english: "independence", chinese: "獨立" },
+                { english: "various", chinese: "各式各樣的" },
+                { english: "trial and error", chinese: "反覆試驗" },
+                { english: "take risks", chinese: "冒險" },
+                { english: "pity", chinese: "可惜" },
+                { english: "cultural", chinese: "文化的" },
+                { english: "expectation", chinese: "期待" },
+                { english: "stop... from...", chinese: "阻止、避免" },
+                { english: "adventure", chinese: "冒險" },
+                { english: "bold", chinese: "大膽的" },
+                { english: "journey", chinese: "旅程" },
+                { english: "hesitate", chinese: "猶豫" },
+                { english: "canoe", chinese: "划獨木舟" },
+                { english: "childhood", chinese: "童年" },
+                { english: "toddler", chinese: "(處於學步期的)幼童" },
+                { english: "explore", chinese: "探索" },
+                { english: "urge", chinese: "敦促、力勸" },
+                { english: "penknife", chinese: "摺疊小刀" },
+                { english: "outcome", chinese: "結果" },
+                { english: "behavior", chinese: "行為" },
+                { english: "concept", chinese: "概念" }
+            ],
+            round6: [
+                { english: "fix one's eye on", chinese: "直盯著……看" },
+                { english: "completely", chinese: "完全地" },
+                { english: "focus", chinese: "專注" },
+                { english: "stand out", chinese: "突出" },
+                { english: "attention", chinese: "注意力" },
+                { english: "the media", chinese: "媒體" },
+                { english: "announce", chinese: "宣布" },
+                { english: "origin", chinese: "起源" },
+                { english: "be traced back to", chinese: "回溯到……(時間點)" },
+                { english: "male", chinese: "男性" },
+                { english: "a couple of", chinese: "一些" },
+                { english: "attract", chinese: "吸引" },
+                { english: "contract", chinese: "合約" },
+                { english: "breast cancer", chinese: "乳癌" },
+                { english: "chest", chinese: "胸部、胸膛" },
+                { english: "convincing", chinese: "具說服力的" },
+                { english: "nothing but", chinese: "簡直就是" },
+                { english: "result", chinese: "結果" },
+                { english: "pitcher", chinese: "投手" },
+                { english: "tryout", chinese: "選拔賽" },
+                { english: "discriminate", chinese: "歧視" },
+                { english: "softball", chinese: "壘球" },
+                { english: "founder", chinese: "創辦人" },
+                { english: "amateur", chinese: "業餘的" },
+                { english: "warmup match", chinese: "暖身賽" },
+                { english: "Major League", chinese: "(美國棒球) 大聯盟" },
+                { english: "neglect", chinese: "忽略" },
+                { english: "sexism", chinese: "性別主義" }
+            ],
+            round7: [
+                { english: "jungle", chinese: "叢林" },
+                { english: "far from", chinese: "一點也不" },
+                { english: "suggest", chinese: "暗示" },
+                { english: "plain", chinese: "平原" },
+                { english: "be responsible for", chinese: "因負………責任" },
+                { english: "up to", chinese: "高達………" },
+                { english: "typically", chinese: "典型地" },
+                { english: "look after", chinese: "照料" },
+                { english: "territory", chinese: "領土" },
+                { english: "amazing", chinese: "驚人的" },
+                { english: "distance", chinese: "距離" },
+                { english: "roar", chinese: "吼叫(聲)" },
+                { english: "average", chinese: "平均" },
+                { english: "habitat", chinese: "棲息地" },
+                { english: "prey", chinese: "獵物" },
+                { english: "wildebeest", chinese: "牛" },
+                { english: "percent", chinese: "百分比" },
+                { english: "pride", chinese: "獅群" }
+            ],
+            round8: [
+                { english: "celebrate", chinese: "慶祝" },
+                { english: "local", chinese: "當地" },
+                { english: "as for", chinese: "至於" },
+                { english: "lively", chinese: "生氣勃勃的" },
+                { english: "entire", chinese: "整個" },
+                { english: "filled with", chinese: "充滿" },
+                { english: "differ from", chinese: "不同於" },
+                { english: "long for", chinese: "渴望" },
+                { english: "thorough", chinese: "徹底的" },
+                { english: "shrine", chinese: "神社" },
+                { english: "blessing", chinese: "祝福" },
+                { english: "carnival", chinese: "節慶、嘉年華" },
+                { english: "climax", chinese: "帶來高潮" },
+                { english: "universal", chinese: "一致的、普遍的" }
+            ],
+            round9: [
+                { english: "kidney", chinese: "腎臟" },
+                { english: "somehow", chinese: "用某種方法" },
+                { english: "look on the bright side", chinese: "看光明面" },
+                { english: "optimistic", chinese: "樂觀的" },
+                { english: "actually", chinese: "事實上" },
+                { english: "design", chinese: "設計" },
+                { english: "promote", chinese: "推廣" },
+                { english: "passionate", chinese: "熱情的" },
+                { english: "unfortunately", chinese: "不幸地" },
+                { english: "infection", chinese: "感染" },
+                { english: "bacterial meningitis", chinese: "細菌性腦膜炎" },
+                { english: "spleen", chinese: "脾臟" },
+                { english: "depressed", chinese: "沮喪的" },
+                { english: "artificial", chinese: "人工的" },
+                { english: "devote oneself to", chinese: "致力於" },
+                { english: "disabled", chinese: "殘障的" }
+            ],
+            round10: [
+                { english: "shadow", chinese: "陰影" },
+                { english: "appreciate", chinese: "欣賞" },
+                { english: "information", chinese: "資訊" },
+                { english: "legend", chinese: "傳說" },
+                { english: "be related to", chinese: "和……有關" },
+                { english: "warning", chinese: "預警" },
+                { english: "disaster", chinese: "災害" },
+                { english: "bring up", chinese: "提出" },
+                { english: "reasonable", chinese: "合理的" },
+                { english: "be taken as", chinese: "被視為是" },
+                { english: "emperor", chinese: "皇帝" },
+                { english: "soldier", chinese: "士兵" },
+                { english: "tribe", chinese: "部落" },
+                { english: "defeat", chinese: "打敗" },
+                { english: "glimpse", chinese: "瞥見" },
+                { english: "myth", chinese: "神話" },
+                { english: "solar/lunar eclipse", chinese: "日/月蝕" },
+                { english: "heavenly", chinese: "天堂的" },
+                { english: "empire", chinese: "帝國" },
+                { english: "rebellion", chinese: "叛亂" },
+                { english: "irritate", chinese: "激怒" },
+                { english: "ridiculous", chinese: "荒謬的、可笑的" }
+            ],
+            round11: [
+                { english: "struggle", chinese: "掙扎" },
+                { english: "load", chinese: "負擔" },
+                { english: "youngster", chinese: "年輕人" },
+                { english: "in spite of", chinese: "儘管" },
+                { english: "observe", chinese: "觀察" },
+                { english: "monk", chinese: "和尚、僧侶" },
+                { english: "look forward to", chinese: "期待" },
+                { english: "enable", chinese: "使能夠" },
+                { english: "continent", chinese: "洲、大陸" },
+                { english: "set out", chinese: "出發" },
+                { english: "harbor", chinese: "港口" },
+                { english: "lifetime", chinese: "終生、一輩子" },
+                { english: "hostel", chinese: "青年旅舍" },
+                { english: "hardship", chinese: "艱苦" },
+                { english: "dynasty", chinese: "朝代" },
+                { english: "pilgrimage", chinese: "朝聖" }
+            ],
+            round12: [
+                { english: "be fond of", chinese: "喜愛" },
+                { english: "appearance", chinese: "外表" },
+                { english: "appetite", chinese: "胃口" },
+                { english: "crop", chinese: "作物" },
+                { english: "colony", chinese: "(蟲)群" },
+                { english: "pest", chinese: "害蟲" },
+                { english: "hatch", chinese: "孵化" },
+                { english: "immediately", chinese: "立刻" },
+                { english: "fluid", chinese: "液體" },
+                { english: "beetle", chinese: "甲蟲" },
+                { english: "species", chinese: "物種" },
+                { english: "attractive", chinese: "吸引人的" },
+                { english: "be meant to", chinese: "注定要、用來" },
+                { english: "unappealing", chinese: "不吸引人的" },
+                { english: "joint", chinese: "關節" },
+                { english: "awful", chinese: "糟糕" },
+                { english: "threaten", chinese: "威脅" },
+                { english: "give off", chinese: "散發出" },
+                { english: "substance", chinese: "物質" },
+                { english: "aphid", chinese: "蚜蟲" },
+                { english: "larvae", chinese: "幼蟲(複數)" },
+                { english: "squash", chinese: "(南)瓜類" },
+                { english: "destructive", chinese: "毀滅性的" },
+                { english: "sphere", chinese: "球體" },
+                { english: "oval", chinese: "卵形的、橢圓形的" },
+                { english: "dome", chinese: "半球形" },
+                { english: "antennae", chinese: "觸角(複數)" }
+            ],
+            round13: [
+                { english: "value", chinese: "重視" },
+                { english: "privacy", chinese: "隱私" },
+                { english: "tourist spot", chinese: "觀光景點" },
+                { english: "square kilometer", chinese: "平方公里" },
+                { english: "celebrated", chinese: "著名的" },
+                { english: "obey", chinese: "遵守" },
+                { english: "to one's heart's content", chinese: "盡情地" },
+                { english: "government", chinese: "政府" },
+                { english: "pay a visit to", chinese: "拜訪、參觀" },
+                { english: "turn... into...", chinese: "(轉)變成" },
+                { english: "no longer", chinese: "不再" },
+                { english: "leave ... alone", chinese: "不打擾、讓…獨處" },
+                { english: "exception", chinese: "例外" },
+                { english: "ranch", chinese: "莊園" },
+                { english: "theme", chinese: "主題" },
+                { english: "scandal", chinese: "醜聞" },
+                { english: "mansion", chinese: "豪宅" },
+                { english: "grave", chinese: "墳墓" }
+            ],
+            round14: [
+                { english: "founder", chinese: "創立者" },
+                { english: "advise", chinese: "勸告" },
+                { english: "inner", chinese: "內在的" },
+                { english: "internal", chinese: "裡面的" },
+                { english: "regret", chinese: "後悔" },
+                { english: "productive", chinese: "多產的" },
+                { english: "practical", chinese: "實用的" },
+                { english: "rank", chinese: "排等級" },
+                { english: "principle", chinese: "原則" },
+                { english: "employee", chinese: "員工" },
+                { english: "prevent", chinese: "預防" },
+                { english: "firmly", chinese: "堅決地" },
+                { english: "institute", chinese: "機構" },
+                { english: "priority", chinese: "優先" },
+                { english: "adjust", chinese: "調整" },
+                { english: "overwhelmed", chinese: "被壓倒、難以忍受的" },
+                { english: "boundary", chinese: "界線" },
+                { english: "counselor", chinese: "顧問" },
+                { english: "burnout", chinese: "精疲力竭" },
+                { english: "anxiety", chinese: "焦慮" }
+            ],
+            round15: [
+                { english: "therapist", chinese: "治療師" },
+                { english: "psychology", chinese: "心理學" },
+                { english: "obsessed", chinese: "沉迷的" },
+                { english: "addiction", chinese: "上癮" },
+                { english: "emotional", chinese: "情緒化的" },
+                { english: "sleep deprivation", chinese: "睡眠不足" },
+                { english: "negligence", chinese: "忽略" },
+                { english: "well-known", chinese: "知名的" },
+                { english: "be regarded as", chinese: "被認為是..." },
+                { english: "field", chinese: "領域" },
+                { english: "clinic", chinese: "診所" },
+                { english: "client", chinese: "客戶" },
+                { english: "moody", chinese: "喜怒無常的" },
+                { english: "responsibility", chinese: "責任" },
+                { english: "connection", chinese: "聯繫、連結" },
+                { english: "present", chinese: "呈現" },
+                { english: "fit into", chinese: "符合" },
+                { english: "a growing number of", chinese: "逐漸增加的" },
+                { english: "influence", chinese: "影響" },
+                { english: "significant", chinese: "重要的" },
+                { english: "treatment", chinese: "治療" },
+                { english: "event", chinese: "事件" },
+                { english: "dine out", chinese: "在外用餐" },
+                { english: "couple", chinese: "一對(情侶或夫妻)" },
+                { english: "fall apart", chinese: "崩塌、崩毀" }
+            ],
+            round16: [
+                { english: "literature", chinese: "文學" },
+                { english: "reputation", chinese: "名譽" },
+                { english: "eventually", chinese: "最終地" },
+                { english: "interpretation", chinese: "詮釋" },
+                { english: "classic", chinese: "經典" },
+                { english: "attitude", chinese: "態度" },
+                { english: "century", chinese: "世紀" },
+                { english: "center on", chinese: "聚焦於..." },
+                { english: "extremely", chinese: "極度地" },
+                { english: "eager", chinese: "渴望的、迫切的" },
+                { english: "wealthy", chinese: "富裕的" },
+                { english: "determine", chinese: "決定" },
+                { english: "remain", chinese: "仍然...、保持...狀態" },
+                { english: "arrange", chinese: "安排" },
+                { english: "promise", chinese: "承諾" },
+                { english: "take ... seriously", chinese: "認真看待" },
+                { english: "desire", chinese: "渴望" },
+                { english: "... to the fullest", chinese: "竭盡所能地" },
+                { english: "embarrass", chinese: "使...尷尬、使蒙羞" },
+                { english: "relate to", chinese: "認同、理解" }
+            ],
+            round17: [
+                { english: "euthanasia", chinese: "安樂死" },
+                { english: "injection", chinese: "注射" },
+                { english: "mercy", chinese: "憐憫" },
+                { english: "oath", chinese: "誓約" },
+                { english: "paralyze", chinese: "癱瘓" },
+                { english: "ancient", chinese: "古代的" },
+                { english: "nowadays", chinese: "現今" },
+                { english: "disagree with", chinese: "不同意" },
+                { english: "murder", chinese: "謀殺" },
+                { english: "tend to", chinese: "傾向" },
+                { english: "quality", chinese: "品質" },
+                { english: "in addition", chinese: "此外" },
+                { english: "medical", chinese: "醫療上的" },
+                { english: "belief", chinese: "信念、想法" },
+                { english: "morally", chinese: "道德上地" },
+                { english: "suicide", chinese: "自殺" },
+                { english: "main character", chinese: "主角" },
+                { english: "priest", chinese: "牧師" }
+            ],
+            round18: [
+                { english: "Labrador Retriever", chinese: "拉不拉多犬" },
+                { english: "German shepherd", chinese: "德國牧羊犬" },
+                { english: "boxer", chinese: "拳師犬" },
+                { english: "obstacle", chinese: "障礙" },
+                { english: "curb", chinese: "人行道的鑲邊石" },
+                { english: "assign", chinese: "指派" },
+                { english: "expose", chinese: "接觸於...、暴露於..." },
+                { english: "blind", chinese: "眼盲的" },
+                { english: "develop", chinese: "發展" },
+                { english: "be located in", chinese: "座落於、位於" },
+                { english: "at all times", chinese: "隨時" },
+                { english: "suitable", chinese: "合適的" },
+                { english: "crowded", chinese: "擁擠的" },
+                { english: "wander", chinese: "徘徊、遊走" },
+                { english: "match", chinese: "搭配" },
+                { english: "partner", chinese: "夥伴" },
+                { english: "plenty of", chinese: "許多、大量的" },
+                { english: "take ... into account", chinese: "列入考量" },
+                { english: "situation", chinese: "情況" },
+                { english: "on the other hand", chinese: "另一方面" }
+            ],
+            round19: [
+                { english: "ceremony", chinese: "儀式" },
+                { english: "reference", chinese: "參考" },
+                { english: "pioneer", chinese: "先鋒、開拓者" },
+                { english: "generation", chinese: "世代" },
+                { english: "circular", chinese: "環狀的" },
+                { english: "crescent", chinese: "新月形的" },
+                { english: "society", chinese: "社會" },
+                { english: "similar", chinese: "相似的" },
+                { english: "official", chinese: "官方的、正式的" },
+                { english: "organized", chinese: "有組織的" },
+                { english: "step in", chinese: "介入" },
+                { english: "frequently", chinese: "頻繁地、通常地" },
+                { english: "be in keeping with", chinese: "和...保持一致" },
+                { english: "name A after B", chinese: "以B來幫A命名" },
+                { english: "used to", chinese: "過去曾經...、過去習慣..." },
+                { english: "originally", chinese: "原先地" },
+                { english: "lay out", chinese: "攤開、展開" },
+                { english: "describe", chinese: "描述" }
+            ],
+            round20: [
+                { english: "scorpion", chinese: "蠍子" },
+                { english: "fatal", chinese: "致命的" },
+                { english: "tumor", chinese: "腫瘤" },
+                { english: "despite", chinese: "儘管" },
+                { english: "extensive", chinese: "廣泛的、豐富的" },
+                { english: "cancerous", chinese: "癌症的" },
+                { english: "identify", chinese: "辨認" },
+                { english: "protein", chinese: "蛋白質" },
+                { english: "venom", chinese: "毒液" },
+                { english: "chlorotoxin", chinese: "氯代毒素" },
+                { english: "dye", chinese: "染劑" },
+                { english: "surgeon", chinese: "外科醫師" },
+                { english: "have ... in common", chinese: "與...有共通點" },
+                { english: "cleverly", chinese: "聰明地" },
+                { english: "combine", chinese: "結合" },
+                { english: "co-worker", chinese: "同事" },
+                { english: "operate on", chinese: "替...動手術" },
+                { english: "get rid of", chinese: "去除、擺脫" },
+                { english: "tell... apart", chinese: "區別" },
+                { english: "tissue", chinese: "(細胞)組織" },
+                { english: "stick to", chinese: "附著" },
+                { english: "cell", chinese: "細胞" },
+                { english: "serve as", chinese: "充當、做為..." },
+                { english: "produce", chinese: "生產、製造" },
+                { english: "found", chinese: "創辦、建立" },
+                { english: "glow", chinese: "發光" },
+                { english: "remove", chinese: "移除" },
+                { english: "benefit", chinese: "使...獲益、造福" },
+                { english: "work on", chinese: "著手進行" },
+                { english: "be applied to", chinese: "被塗抹在..." }
+            ],
+            round21: [
+                { english: "vending machine", chinese: "販賣機" },
+                { english: "popularity", chinese: "受歡迎的程度" },
+                { english: "patented", chinese: "有專利權的" },
+                { english: "dispense", chinese: "供應、提供" },
+                { english: "availability", chinese: "可獲得性" },
+                { english: "circulation", chinese: "流通" },
+                { english: "animation", chinese: "動畫" },
+                { english: "extended", chinese: "延伸的" },
+                { english: "reliance", chinese: "依賴" },
+                { english: "tourist", chinese: "遊客" },
+                { english: "rely on", chinese: "依賴" },
+                { english: "provide", chinese: "提供" },
+                { english: "take off", chinese: "開始、展開、起飛" },
+                { english: "sort", chinese: "種類" },
+                { english: "be based on", chinese: "根據、依照" },
+                { english: "previous", chinese: "先前的" },
+                { english: "tobacco", chinese: "菸草" },
+                { english: "fountain", chinese: "噴泉" },
+                { english: "follow suit", chinese: "跟上腳步、跟進" },
+                { english: "crime rate", chinese: "犯罪率" },
+                { english: "as a result", chinese: "因此" },
+                { english: "coin", chinese: "硬幣" },
+                { english: "casually", chinese: "輕鬆地、隨意地" },
+                { english: "creative", chinese: "有創意的" },
+                { english: "indeed", chinese: "的確" }
+            ],
+            round22: [
+                { english: "hideous", chinese: "醜惡的" },
+                { english: "scrap", chinese: "殘餚" },
+                { english: "abnormal", chinese: "不正常的" },
+                { english: "indifferent", chinese: "冷漠的" },
+                { english: "issue", chinese: "議題" },
+                { english: "morality", chinese: "道德" },
+                { english: "ponder", chinese: "思考" },
+                { english: "transform", chinese: "變形" },
+                { english: "pretend", chinese: "假裝" },
+                { english: "confine", chinese: "限制" },
+                { english: "at the sight of", chinese: "因一見到..." },
+                { english: "disgust", chinese: "使...感到噁心" },
+                { english: "frightening", chinese: "嚇人的" },
+                { english: "take delight in", chinese: "喜歡...、享受做..." },
+                { english: "rot", chinese: "腐敗" },
+                { english: "behavior", chinese: "行為" },
+                { english: "eventually", chinese: "最終地" },
+                { english: "relief", chinese: "鬆了一口氣" },
+                { english: "horrifying", chinese: "可怕的" },
+                { english: "humanity", chinese: "人性" }
+            ],
+            round23: [
+                { english: "stimulus", chinese: "刺激(物)" },
+                { english: "phobia", chinese: "恐懼症" },
+                { english: "arachnophobia", chinese: "蜘蛛恐懼症" },
+                { english: "acrophobia", chinese: "懼高症" },
+                { english: "somniphobia", chinese: "睡眠恐懼症" },
+                { english: "dread", chinese: "恐懼、害怕" },
+                { english: "vomit", chinese: "嘔吐" },
+                { english: "psychiatrist", chinese: "心理醫生" },
+                { english: "specific", chinese: "特定的" },
+                { english: "horrible", chinese: "可怕的" },
+                { english: "object", chinese: "物品" },
+                { english: "affect", chinese: "影響" },
+                { english: "rare", chinese: "罕見的" },
+                { english: "more or less", chinese: "或多或少" },
+                { english: "be aware of", chinese: "意識到" },
+                { english: "pose a threat to", chinese: "對...造成威脅" },
+                { english: "physical", chinese: "身體的" },
+                { english: "reaction", chinese: "反應" },
+                { english: "shallow", chinese: "淺的" },
+                { english: "pound", chinese: "心跳、不斷重擊" },
+                { english: "sweat", chinese: "流汗" },
+                { english: "feel like", chinese: "想要" },
+                { english: "consult", chinese: "諮詢" }
+            ],
+            round24: [
+                { english: "spotlight", chinese: "聚光燈" },
+                { english: "celebrity", chinese: "名人" },
+                { english: "blunt", chinese: "直率的、粗魯的" },
+                { english: "straightforward", chinese: "誠實的、直接了當的" },
+                { english: "racist", chinese: "種族歧視分子" },
+                { english: "cervical cancer", chinese: "子宮頸癌" },
+                { english: "a series of", chinese: "一連串" },
+                { english: "chemotherapy", chinese: "化療" },
+                { english: "radiotherapy", chinese: "放療" },
+                { english: "controversy", chinese: "爭議" },
+                { english: "documentary", chinese: "紀錄片" },
+                { english: "terminally", chinese: "末期地" },
+                { english: "devastated", chinese: "極度受到打擊的" },
+                { english: "audience", chinese: "觀眾" },
+                { english: "peep", chinese: "窺探" },
+                { english: "popularity", chinese: "受歡迎程度、人氣" },
+                { english: "the press", chinese: "媒體、新聞" },
+                { english: "apologize", chinese: "道歉" },
+                { english: "aggressive", chinese: "凶猛的" },
+                { english: "surgery", chinese: "手術" },
+                { english: "shoot", chinese: "拍攝" },
+                { english: "couldn't care less", chinese: "毫不在乎" },
+                { english: "make a fortune", chinese: "賺大錢、致富" },
+                { english: "pronounce", chinese: "宣布" },
+                { english: "will", chinese: "遺囑" },
+                { english: "draw up", chinese: "起草" }
+            ],
+            round25: [
+                { english: "noticeably", chinese: "明顯地" },
+                { english: "wreckage", chinese: "殘骸" },
+                { english: "doomed", chinese: "滅亡的" },
+                { english: "rubble and debris", chinese: "斷垣殘壁" },
+                { english: "crumble", chinese: "倒塌、瓦解" },
+                { english: "tick", chinese: "(鐘錶)發出滴答聲" },
+                { english: "pilot test", chinese: "前測" },
+                { english: "technology", chinese: "科技" },
+                { english: "critical", chinese: "關鍵的" },
+                { english: "agency", chinese: "機構、局" },
+                { english: "security", chinese: "安全" },
+                { english: "fate", chinese: "命運" },
+                { english: "mostly", chinese: "大部分的" },
+                { english: "rescue", chinese: "救援" },
+                { english: "crawl", chinese: "爬" },
+                { english: "fail to", chinese: "無法..." },
+                { english: "location", chinese: "位置" },
+                { english: "device", chinese: "裝置" },
+                { english: "collapse", chinese: "坍塌" },
+                { english: "equipment", chinese: "設備" },
+                { english: "slight", chinese: "些微的" },
+                { english: "detect", chinese: "偵測" },
+                { english: "theory", chinese: "理論" },
+                { english: "microwave", chinese: "微波" },
+                { english: "signal", chinese: "訊號" },
+                { english: "analyze", chinese: "分析" },
+                { english: "reflection", chinese: "反射" },
+                { english: "data", chinese: "資料" },
+                { english: "individual", chinese: "個人" },
+                { english: "emergency", chinese: "緊急狀況" },
+                { english: "response", chinese: "反應" },
+                { english: "bounce", chinese: "彈跳" },
+                { english: "efficient", chinese: "有效率的" },
+                { english: "survivor", chinese: "倖存者" }
+            ]
+        };
+        
+        const clozeQuestions = {
+            round1: [
+                { sentence: "Our class went on a ___ to the science museum.", answer: "field trip" },
+                { sentence: "Moving to a new city can be a ___ experience for some people.", answer: "stressful" },
+                { sentence: "The bus is a common ___ of public transportation.", answer: "means" },
+                { sentence: "The new sports car has a very ___ design; everyone looks at it.", answer: "eye-catching" },
+                { sentence: "This bridge is made of ___ and is very strong.", answer: "steel" },
+                { sentence: "I ___ remember the day we first met.", answer: "vividly" },
+                { sentence: "A bicycle is a type of ___ that doesn't use fuel.", answer: "vehicle" },
+                { sentence: "'Mona Lisa' is a ___ painting known worldwide.", answer: "classic" }
+            ],
+            round15: [],
+            round16: [],
+            round17: [],
+            round18: [],
+            round19: [],
+            round20: [],
+            round21: [],
+            round22: [],
+            round23: [],
+            round24: [],
+            round25: [],
+            round2: [
+                { sentence: "She has a ___ figure because she exercises regularly.", answer: "slender" },
+                { sentence: "He is a very ___ musician; he plays three instruments.", answer: "talented" },
+                { sentence: "Her new car was ___ all her friends.", answer: "the envy of" },
+                { sentence: "The band will ___ their new album next week.", answer: "release" },
+                { sentence: "Please ___ me to buy milk on the way home.", answer: "remind" },
+                { sentence: "It's a common ___ that all artists are poor.", answer: "stereotype" },
+                { sentence: "The sun began to ___ set below the horizon.", answer: "gradually" },
+                { sentence: "Some people get ___ to change their appearance.", answer: "plastic surgery" }
+            ],
+            round3: [
+                { sentence: "To ___ your goals, you must work hard.", answer: "achieve" },
+                { sentence: "This job will ___ you to travel a lot.", answer: "require" },
+                { sentence: "He goes to the ___ every day to build ___.", answer: "gym" },
+                { sentence: "Doing a ___ is a good exercise for your ___ muscles.", answer: "plank" },
+                { sentence: "The yoga instructor told everyone to lie on their ___.", answer: "mat" },
+                { sentence: "I've been feeling tired ___, so I'm going to see a doctor.", answer: "recently" },
+                { sentence: "It's not ___ to buy the most expensive model.", answer: "necessary" },
+                { sentence: "He had to ___ many difficulties to succeed.", answer: "go through" }
+            ],
+            round4: [
+                { sentence: "A ___ is a period of ten years.", answer: "decade" },
+                { sentence: "It's dangerous to have ___ with wild animals.", answer: "contact" },
+                { sentence: "The flu ___ can make you very sick.", answer: "virus" },
+                { sentence: "She made a ___ that she saw a UFO, but no one believed her.", answer: "claim" },
+                { sentence: "The rumor ___ quickly through the school.", answer: "spread" },
+                { sentence: "Only a few people managed to ___ the plane crash.", answer: "survive" },
+                { sentence: "This snake's ___ can be deadly.", answer: "poison" },
+                { sentence: "A ___ studies living organisms.", answer: "biologist" }
+            ],
+            round5: [
+                { sentence: "Learning a new language is a long ___.", answer: "process" },
+                { sentence: "The tour will ___ a visit to the castle.", answer: "include" },
+                { sentence: "Parents should ___ their children from harm.", answer: "protect" },
+                { sentence: "He is an ___ in the field of marine biology.", answer: "expert" },
+                { sentence: "She showed great ___ in her decision to travel alone.", answer: "independence" },
+                { sentence: "Let's order pizza ___ cooking dinner tonight.", answer: "instead of" },
+                { sentence: "A ___ is a young child who is just learning to walk.", answer: "toddler" },
+                { sentence: "It's a ___ that you can't come to the party.", answer: "pity" }
+            ],
+            round6: [
+                { sentence: "It's important to ___ on your work if you want to finish it.", answer: "focus" },
+                { sentence: "The company will ___ its new product tomorrow.", answer: "announce" },
+                { sentence: "The bright flowers ___ a lot of bees.", answer: "attract" },
+                { sentence: "He had to sign a ___ before starting his new job.", answer: "contract" },
+                { sentence: "She wore a bright red dress to ___ at the party.", answer: "stand out" },
+                { sentence: "He is the ___ of this successful company.", answer: "founder" },
+                { sentence: "The newspaper report was ___ and changed my mind.", answer: "convincing" },
+                { sentence: "It is illegal to ___ against people based on their race.", answer: "discriminate" }
+            ],
+            round7: [
+                { sentence: "The lion's ___ could be heard from a great ___.", answer: "roar" },
+                { sentence: "Lions often hunt ___ like zebras and wildebeest.", answer: "prey" },
+                { sentence: "The natural ___ of a polar bear is the Arctic.", answer: "habitat" },
+                { sentence: "A lion will defend its ___ from intruders.", answer: "territory" },
+                { sentence: "A ___ of lions is led by a dominant male.", answer: "pride" },
+                { sentence: "The ___ temperature in summer here is 30 degrees.", answer: "average" },
+                { sentence: "She has the ___ ability to remember everything she reads.", answer: "amazing" },
+                { sentence: "Who will ___ the cat while you are on vacation?", answer: "look after" }
+            ],
+            round8: [
+                { sentence: "We are going to ___ his birthday with a big party.", answer: "celebrate" },
+                { sentence: "The ___ city was decorated for the festival.", answer: "entire" },
+                { sentence: "The ___ parade was colorful and ___.", answer: "carnival" },
+                { sentence: "We visited a famous ___ on our trip to Japan.", answer: "shrine" },
+                { sentence: "After weeks of rain, we all ___ sunny weather.", answer: "long for" },
+                { sentence: "My opinion may ___ yours, but that's okay.", answer: "differ from" },
+                { sentence: "The movie's ___ was an exciting car chase.", answer: "climax" },
+                { sentence: "The police did a ___ search of the area.", answer: "thorough" }
+            ],
+            round9: [
+                { sentence: "She is very ___ about her new project.", answer: "passionate" },
+                { sentence: "___, we missed the train and had to wait for the next one.", answer: "unfortunately" },
+                { sentence: "He got a bad ___ in his leg from the cut.", answer: "infection" },
+                { sentence: "This flower looks real, but it's actually ___.", answer: "artificial" },
+                { sentence: "Try to ___ and find the good in the situation.", answer: "look on the bright side" },
+                { sentence: "He felt ___ after losing his job.", answer: "depressed" },
+                { sentence: "The new ad campaign is designed to ___ the new product.", answer: "promote" },
+                { sentence: "I thought he was American, but ___ he's Canadian.", answer: "actually" }
+            ],
+            round10: [
+                { sentence: "I really ___ all the help you've given me.", answer: "appreciate" },
+                { sentence: "The story of King Arthur is a famous British ___.", answer: "legend" },
+                { sentence: "The earthquake was a terrible ___ that destroyed the city.", answer: "disaster" },
+                { sentence: "The army was not able to ___ the enemy.", answer: "defeat" },
+                { sentence: "The loud noise began to ___ me after a while.", answer: "irritate" },
+                { sentence: "The smoke alarm gives a ___ if there is a fire.", answer: "warning" },
+                { sentence: "He wore a ___ hat that made everyone laugh.", answer: "ridiculous" },
+                { sentence: "I only caught a ___ of the singer as her car drove by.", answer: "glimpse" }
+            ],
+            round11: [
+                { sentence: "___ the rain, we still had a good time at the picnic.", answer: "in spite of" },
+                { sentence: "I ___ seeing my family during the holidays.", answer: "look forward to" },
+                { sentence: "The ship sailed into the ___ at dawn.", answer: "harbor" },
+                { sentence: "He had to ___ with his heavy bags.", answer: "struggle" },
+                { sentence: "Africa is a very large ___.", answer: "continent" },
+                { sentence: "They ___ on their journey early in the morning.", answer: "set out" },
+                { sentence: "A ___ is a man who lives a religious life in a monastery.", answer: "monk" },
+                { sentence: "They stayed in a cheap ___ to save money.", answer: "hostel" }
+            ],
+            round12: [
+                { sentence: "She is very ___ of her pet cat.", answer: "be fond of" },
+                { sentence: "He has a good ___ and always eats a lot.", answer: "appetite" },
+                { sentence: "The farmer's main ___ this year is corn.", answer: "crop" },
+                { sentence: "Insects like aphids are a common garden ___.", answer: "pest" },
+                { sentence: "It took three days for the baby chicks to ___.", answer: "hatch" },
+                { sentence: "A ladybug is a type of ___.", answer: "beetle" },
+                { sentence: "That's an ___ smell, what is it?", answer: "awful" },
+                { sentence: "This chemical ___ can be dangerous if touched.", answer: "substance" }
+            ],
+            round13: [
+                { sentence: "I ___ my family's traditions and history.", answer: "value" },
+                { sentence: "The Eiffel Tower is a famous ___ in Paris.", answer: "tourist spot" },
+                { sentence: "All drivers must ___ the traffic laws.", answer: "obey" },
+                { sentence: "The old factory was ___ a luxury hotel.", answer: "turn... into..." },
+                { sentence: "He is ___ a student here; he graduated last year.", answer: "no longer" },
+                { sentence: "The politician was involved in a huge ___.", answer: "scandal" },
+                { sentence: "Please ___ me ___ for a few minutes; I need to think.", answer: "leave ... alone" },
+                { sentence: "The movie star lives in a huge ___ in Beverly Hills.", answer: "mansion" }
+            ],
+            round14: [
+                { sentence: "My doctor ___ me to get more exercise.", answer: "advise" },
+                { sentence: "It's important to have a good, ___ plan.", answer: "practical" },
+                { sentence: "A good manager knows how to ___ 's problems.", answer: "prevent" },
+                { sentence: "He is the ___ of this successful tech company.", answer: "founder" },
+                { sentence: "My main ___ right now is to find a job.", answer: "priority" },
+                { sentence: "She was feeling ___ with all the work she had to do.", answer: "overwhelmed" },
+                { sentence: "It's important to set clear ___ between work and home life.", answer: "boundary" },
+                { sentence: "He felt a lot of ___ before his big presentation.", answer: "anxiety" }
+            ]
+        };
+
+        // --- END OF DATA SECTION ---
+
+        const POKEMON_LIST = [ { id: 25, name: '皮卡丘' }, { id: 1, name: '妙蛙種子' }, { id: 4, name: '小火龍' }, { id: 7, name: '傑尼龜' }, { id: 133, name: '伊布' }, { id: 143, name: '卡比獸' }, { id: 52, name: '喵喵' }, { id: 39, name: '胖丁' }, { id: 149, name: '快龍' }, { id: 130, name: '暴鯉龍' }, { id: 6, name: '噴火龍' }, { id: 9, name: '水箭龜' }, { id: 94, name: '耿鬼' }, { id: 65, name: '胡地' }, { id: 150, name: '超夢' }, { id: 151, name: '夢幻' }, { id: 249, name: '洛奇亞' }, { id: 250, name: '鳳王' }, { id: 384, name: '烈空坐' }, { id: 493, name: '阿爾宙斯' } ];
+        const QUIZ_TYPES = { "eng-to-zh": "英翻中", "zh-to-eng": "中翻英", spelling: "單字拼字", scramble: "單字重組", grammar: "文法測驗", cloze: "單字克漏", wordMatch: "單字配對"};
+        const createPokeballSvg = (color) => `<svg class="badge-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="badge-shine"><stop offset="0%" stop-color="white" stop-opacity="0.7"/><stop offset="100%" stop-color="white" stop-opacity="0"/></radialGradient></defs><g filter="drop-shadow(1px 2px 2px rgba(0,0,0,0.4))"><circle cx="32" cy="32" r="28" fill="#fff" stroke-width="4" stroke="#333"/><path d="M4,32 a28,28 0 0,1 56,0" fill="${color}" stroke-width="0"/><line x1="4" y1="32" x2="60" y2="32" stroke-width="6" stroke="#333"/><circle cx="32" cy="32" r="10" fill="white" stroke-width="5" stroke="#333"/><circle cx="32" cy="32" r="4" fill="#eee" stroke-width="1" stroke="#333"/><circle cx="32" cy="32" r="28" fill="url(#badge-shine)"/></g></svg>`;
+        const BADGES = {
+            spelling: { name: '拼字寶貝球', svg: createPokeballSvg('#74a2d6') },
+            scramble: { name: '重組寶貝球', svg: createPokeballSvg('#f4a261') },
+            "eng-to-zh": { name: '英翻中寶貝球', svg: createPokeballSvg('#2a9d8f') },
+            "zh-to-eng": { name: '中翻英寶貝球', svg: createPokeballSvg('#e9c46a') },
+            grammar: { name: '文法寶貝球', svg: createPokeballSvg('#264653') },
+            cloze: { name: '克漏字寶貝球', svg: createPokeballSvg('#a2d2ff') },
+            wordMatch: { name: '配對寶貝球', svg: createPokeballSvg('#ffafcc') }
+        };
+        const TOTAL_QUESTIONS = 8;
+        const soundOnIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+        const soundOffIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+
+        let gameState = { totalScore: 0, collectedPokemon: [], collectedBadges: [], completedQuizzes: [] };
+        let currentLesson, quizType, questions = [], currentQuestionIndex, scoreThisRound, currentAnswerButtons = [];
+        let userAnswers = [];
+        let flashcardVocab = [], currentCardIndex = 0;
+        let isSoundOn = true;
+        
+        // Main UI
+        const mainContent = document.getElementById('main-content'), quizContainer = document.getElementById('quiz-container'), totalScoreDisplay = document.getElementById('total-score'), lessonSelect = document.getElementById('lesson-select'), openMuseumBtn = document.getElementById('open-museum-btn'), museumContainer = document.getElementById('museum-container'), closeMuseumBtn = document.getElementById('close-museum-btn'), persistentNav = document.getElementById('persistent-nav'), soundToggleBtn = document.getElementById('sound-toggle-btn');
+        // Vocab List UI
+        const vocabListContainer = document.getElementById('vocab-list-container');
+        // Quiz UI
+        const quizOptionsContainer = document.getElementById('quiz-options'), quizTitle = document.getElementById('quiz-title'), currentQDisplay = document.getElementById('current-q-display'), totalQuestionsDisplay = document.getElementById('total-questions-display'), correctAnswersDisplay = document.getElementById('correct-answers-display'), quizContext = document.getElementById('quiz-context'), quizPrompt = document.getElementById('quiz-prompt'), speakerBtn = document.getElementById('speaker-btn'), userInput = document.getElementById('user-input'), quizOptionsGrid = document.getElementById('quiz-options-grid'), checkBtn = document.getElementById('checkBtn'), hintBtn = document.getElementById('hintBtn'), speakHintBtn = document.getElementById('speakHintBtn'), quizResult = document.getElementById('quiz-result'), pokemonReward = document.getElementById('pokemon-reward'), endQuizBtn = document.getElementById('endQuizBtn'), returnHomeBtn = document.getElementById('return-home-btn'), quizLessonSelect = document.getElementById('quiz-lesson-select');
+        const quizExplanation = document.getElementById('quiz-explanation');
+        const prevQuestionBtn = document.getElementById('prevQuestionBtn'), nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        // Scramble Game UI
+        const scrambleContainer = document.getElementById('scramble-answer-container'), scrambleAnswerDisplay = document.getElementById('scramble-answer-display'), scrambleOptionsGrid = document.getElementById('scramble-options-grid'), scrambleBackspaceBtn = document.getElementById('scramble-backspace-btn'), scrambleClearBtn = document.getElementById('scramble-clear-btn');
+        // Museum UI
+        const pokemonCollection = document.getElementById('pokemon-collection'), badgeCollection = document.getElementById('badge-collection');
+        // Modal UI
+        const confirmModal = document.getElementById('confirm-modal'), confirmMessage = document.getElementById('confirm-message'), confirmCancel = document.getElementById('confirm-cancel'), confirmOk = document.getElementById('confirm-ok');
+        // Sheet Modal
+        const sheetModal = document.getElementById('sheet-modal'), sheetContent = document.getElementById('sheet-content'), closeSheetModalBtn = document.getElementById('close-sheet-modal'), printSheetBtn = document.getElementById('print-sheet-btn');
+        // Sheet Config Modal
+        const sheetConfigModal = document.getElementById('sheet-config-modal'), roundCheckboxes = document.getElementById('round-checkboxes'), cancelSheetConfigBtn = document.getElementById('cancel-sheet-config'), confirmGenerateSheetBtn = document.getElementById('confirm-generate-sheet'), selectAllRoundsBtn = document.getElementById('select-all-rounds'), deselectAllRoundsBtn = document.getElementById('deselect-all-rounds');
+
+        // Flashcard UI
+        const flashcardContainer = document.getElementById('flashcard-container'), flashcard = document.getElementById('flashcard'), flashcardFrontText = document.getElementById('flashcard-front-text'), flashcardBackText = document.getElementById('flashcard-back'), flashcardSpeakerBtn = document.getElementById('flashcard-speaker-btn'), flashcardProgress = document.getElementById('flashcard-progress'), prevCardBtn = document.getElementById('prev-card-btn'), nextCardBtn = document.getElementById('next-card-btn'), flashcardLessonSelect = document.getElementById('flashcard-lesson-select');
+        // Matching Game UI
+        const matchingContainer = document.getElementById('matching-container'), matchingTitle = document.getElementById('matching-title'), pairsFoundDisplay = document.getElementById('pairs-found-display'), totalPairsDisplay = document.getElementById('total-pairs-display'), matchingScoreDisplay = document.getElementById('matching-score-display'), matchingGrid = document.getElementById('matching-grid'), matchingSummary = document.getElementById('matching-summary'), endMatchingGameBtn = document.getElementById('endMatchingGameBtn'), matchingLessonSelect = document.getElementById('matching-lesson-select');
+
+        let firstCard = null, lockBoard = false, pairsToMatch = 0, pairsFound = 0;
+
+        const synth = window.speechSynthesis; let voices = [];
+        function populateVoiceList() { 
+            if(typeof synth === 'undefined') return; 
+            let usVoices = synth.getVoices().filter(voice => voice.lang === 'en-US');
+            if (usVoices.length > 0) voices = usVoices;
+            else voices = synth.getVoices().filter(voice => voice.lang.startsWith('en-'));
+        }
+        
+        populateVoiceList();
+        if (typeof synth !== 'undefined' && synth.onvoiceschanged !== undefined) {
+             synth.onvoiceschanged = populateVoiceList;
+        }
+
+        function getBestVoice() {
+            const preferredVoices = ['Google US English', 'Samantha', 'Alex', 'Ava (Enhanced)', 'Microsoft David - English (United States)', 'Microsoft Zira - English (United States)'];
+            for (const name of preferredVoices) { const v = voices.find(voice => voice.name === name); if (v) return v; }
+            let selectedVoice = voices.find(voice => voice.lang === 'en-US' && voice.localService);
+            if (!selectedVoice) selectedVoice = voices.find(voice => voice.lang === 'en-US');
+            if (!selectedVoice && voices.length > 0) selectedVoice = voices[0];
+            return selectedVoice;
+        }
+
+        function speak(text, event) { 
+            if (!isSoundOn) return;
+            if (event) event.stopPropagation();
+            if (!text || typeof synth === 'undefined') return;
+            if (voices.length === 0) { setTimeout(() => { populateVoiceList(); if(voices.length > 0) speak(text, event); }, 100); return; }
+            if (synth.speaking) synth.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.voice = getBestVoice(); u.pitch = 1; u.rate = 0.9;
+            synth.speak(u);
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            soundToggleBtn.innerHTML = isSoundOn ? soundOnIcon : soundOffIcon;
+            if (!isSoundOn && synth.speaking) synth.cancel();
+            saveGameState();
+        }
+        
+        function loadGameState() { 
+            try { 
+                const s = localStorage.getItem('highSchoolReadingStateV1'); 
+                if (s) { 
+                    const ls = JSON.parse(s); 
+                    gameState = { totalScore: ls.totalScore || 0, collectedPokemon: ls.collectedPokemon || [], collectedBadges: ls.collectedBadges || [], completedQuizzes: ls.completedQuizzes || [] }; 
+                    isSoundOn = ls.isSoundOn === false ? false : true;
+                }
+            } catch (e) { 
+                console.error("Could not load game state:", e); 
+                gameState = { totalScore: 0, collectedPokemon: [], collectedBadges: [], completedQuizzes: [] }; 
+                isSoundOn = true;
+            } 
+            soundToggleBtn.innerHTML = isSoundOn ? soundOnIcon : soundOffIcon;
+            updateAllUI(); 
+        }
+
+        function saveGameState() { 
+            try { 
+                const stateToSave = { ...gameState, isSoundOn: isSoundOn };
+                localStorage.setItem('highSchoolReadingStateV1', JSON.stringify(stateToSave)); 
+            } 
+            catch (e) { console.error("Could not save game state:", e); } 
+            updateAllUI(); 
+        }
+        
+        function updateAllUI() { totalScoreDisplay.textContent = gameState.totalScore; }
+
+        function showView(viewToShow) {
+            const allViews = [mainContent, quizContainer, museumContainer, flashcardContainer, matchingContainer, vocabListContainer];
+            allViews.forEach(v => { v.classList.add('hidden'); v.classList.remove('flex'); });
+
+            if (viewToShow) {
+                viewToShow.classList.remove('hidden');
+                if (viewToShow.id === 'flashcard-container') {
+                    viewToShow.classList.add('flex');
+                }
+            }
+
+            if (viewToShow === mainContent || !viewToShow) {
+                persistentNav.classList.add('hidden');
+            } else {
+                persistentNav.classList.remove('hidden');
+            }
+        }
+        
+        function updateMuseumDisplay() {
+            badgeCollection.innerHTML = '';
+            if (gameState.collectedBadges.length > 0) gameState.collectedBadges.forEach(badgeKey => { const b = BADGES[badgeKey]; if(!b) return; const el = document.createElement('div'); el.className = 'badge-item'; el.innerHTML = `${b.svg}<span class="badge-name">${b.name}</span>`; badgeCollection.appendChild(el); });
+            else badgeCollection.innerHTML = `<p class="col-span-full text-center text-gray-500">尚未獲得任何榮譽寶貝球</p>`;
+            pokemonCollection.innerHTML = '';
+            if (gameState.collectedPokemon.length > 0) gameState.collectedPokemon.forEach(id => { const p = POKEMON_LIST.find(p => p.id === id); if (!p) return; const el = document.createElement('div'); el.className = 'museum-item'; el.innerHTML = `<div class="spotlight"></div><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/dream-world/${id}.svg" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png'" alt="${p.name}" class="item-image h-16 w-16"><div class="plinth"></div><p class="item-label">${p.name}</p>`; pokemonCollection.appendChild(el); });
+            else pokemonCollection.innerHTML = `<p class="col-span-full text-center text-gray-500">尚未收服任何寶可夢</p>`;
+        }
+        
+        function hasContent(roundKey, type = 'vocab') {
+            if (type === 'vocab') return vocabularies[roundKey] && vocabularies[roundKey].length > 0;
+            if (type === 'cloze') return clozeQuestions[roundKey] && clozeQuestions[roundKey].length > 0;
+            if (type === 'grammar') return grammarQuestions[roundKey] && grammarQuestions[roundKey].length > 0;
+            return false;
+        }
+
+        // Helper to count max rounds based on vocabularies keys
+        function getRoundCount() {
+            const keys = Object.keys(vocabularies);
+            let max = 0;
+            keys.forEach(k => {
+                const num = parseInt(k.replace('round', ''));
+                if (num > max) max = num;
+            });
+            return max;
+        }
+        
+        function _startQuizInternal(type) {
+            quizType = type; 
+            currentLesson = lessonSelect.value;
+            let requiredContentType = 'vocab';
+            if (type === 'cloze') requiredContentType = 'cloze';
+            if (type === 'grammar') requiredContentType = 'grammar';
+
+            if (!hasContent(currentLesson, requiredContentType)) {
+                showConfirmModal("抱歉，這個回數目前沒有內容，敬請期待！", () => {});
+                return;
+            }
+
+            currentQuestionIndex = 0; scoreThisRound = 0;
+            const quizLength = TOTAL_QUESTIONS;
+            if (quizType === 'grammar') questions = shuffle([...(grammarQuestions[currentLesson] || [])]); 
+            else if (quizType === 'cloze') questions = shuffle([...(clozeQuestions[currentLesson] || [])]); 
+            else questions = shuffle([...(vocabularies[currentLesson] || [])]);
+            questions = questions.slice(0, quizLength);
+            userAnswers = new Array(questions.length).fill(undefined);
+            
+            if (questions.length === 0) { showConfirmModal("抱歉，這個單元目前沒有這個類型的題目。", () => {}); return; }
+            
+            endQuizBtn.textContent = '完成測驗';
+            endQuizBtn.onclick = showFinalScore;
+
+            populateLessonSelect(quizLessonSelect);
+            quizLessonSelect.value = currentLesson;
+            showView(quizContainer);
+            quizContainer.classList.add('active');
+            pokemonReward.classList.add('hidden');
+            totalQuestionsDisplay.textContent = questions.length; updateQuizStats();
+            document.querySelectorAll('#persistent-nav .nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+            showQuestion();
+        }
+        
+        function startQuiz(type) {
+            if ((quizContainer.classList.contains('active') && quizType !== type) || !quizContainer.classList.contains('active')) {
+                _startQuizInternal(type);
+            }
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) { showFinalScore(); return; }
+            const q = questions[currentQuestionIndex];
+            
+            // Reset UI elements
+            userInput.value = ''; 
+            userInput.disabled = false; 
+            quizResult.textContent = ''; 
+            quizOptionsGrid.innerHTML = ''; 
+            userInput.classList.add('hidden'); 
+            speakerBtn.classList.add('hidden'); 
+            hintBtn.classList.add('hidden'); 
+            speakHintBtn.classList.add('hidden'); 
+            quizContext.classList.add('hidden'); 
+            scrambleContainer.classList.add('hidden');
+            quizExplanation.classList.add('hidden');
+            quizExplanation.innerHTML = '';
+            
+            quizTitle.textContent = QUIZ_TYPES[quizType]; 
+            updateQuizStats();
+
+            let questionText = '', speakText = null, options = [];
+            const isAnswered = userAnswers[currentQuestionIndex] !== undefined;
+
+            switch (quizType) {
+                case 'spelling': 
+                    questionText = q.chinese; 
+                    speakText = q.english; 
+                    userInput.classList.remove('hidden'); 
+                    speakerBtn.classList.remove('hidden'); 
+                    if (!isAnswered) {
+                        hintBtn.classList.remove('hidden'); 
+                        speakHintBtn.classList.remove('hidden'); 
+                        speakHintBtn.disabled = false; 
+                        updateHintButtonUI(); 
+                    }
+                    break;
+                case 'scramble':
+                    scrambleContainer.classList.remove('hidden');
+                    speakerBtn.classList.remove('hidden');
+                    scrambleAnswerDisplay.textContent = '';
+                    scrambleOptionsGrid.innerHTML = '';
+                    currentAnswerButtons = [];
+                    const correctAnswerScramble = q.english;
+                    questionText = q.chinese; 
+                    speakText = correctAnswerScramble;
+                    if (!isAnswered) {
+                        scrambleBackspaceBtn.disabled = false;
+                        scrambleClearBtn.disabled = false;
+                        checkBtn.classList.add('hidden');
+                        hintBtn.classList.remove('hidden');
+                        const letters = shuffle(correctAnswerScramble.replace(/\s/g, '').split(''));
+                        letters.forEach(letter => {
+                            const btn = document.createElement('button');
+                            btn.textContent = letter;
+                            btn.className = 'btn letter-btn';
+                            btn.onclick = () => {
+                                scrambleAnswerDisplay.textContent += letter;
+                                btn.disabled = true;
+                                currentAnswerButtons.push(btn);
+                                if (scrambleAnswerDisplay.textContent.length === correctAnswerScramble.replace(/\s/g, '').length) {
+                                    checkAnswer();
+                                }
+                            };
+                            scrambleOptionsGrid.appendChild(btn);
+                        });
+                        updateHintButtonUI();
+                    }
+                    break;
+                case 'eng-to-zh': 
+                    questionText = q.english; 
+                    speakText = q.english; 
+                    speakerBtn.classList.remove('hidden'); 
+                    options = generateOptions(vocabularies[currentLesson], 'chinese', q.chinese); 
+                    break;
+                case 'zh-to-eng': 
+                    questionText = q.chinese; 
+                    speakText = q.english; 
+                    options = generateOptions(vocabularies[currentLesson], 'english', q.english); 
+                    break;
+                case 'grammar': 
+                    quizContext.textContent = q.context; 
+                    quizContext.classList.remove('hidden'); 
+                    questionText = q.prompt; 
+                    speakText = q.prompt; 
+                    speakerBtn.classList.remove('hidden'); 
+                    options = shuffle([...q.options]); 
+                    break;
+                case 'cloze':
+                    const allVocabForLesson = vocabularies[currentLesson].map(v => v.english);
+                    options = generateOptions(allVocabForLesson.map(v => ({ english: v })), 'english', q.answer);
+                    quizContext.textContent = q.sentence.replace('___', '_____');
+                    quizContext.classList.remove('hidden');
+                    questionText = "請選擇最適合的單字";
+                    break;
+            }
+            quizPrompt.textContent = questionText;
+            if (speakText) { 
+                speakerBtn.onclick = (e) => speak(speakText, e);
+                speakerBtn.classList.remove('hidden');
+            }
+            if (options.length > 0) { 
+                options.forEach(o => { 
+                    const btn = document.createElement('button'); 
+                    btn.textContent = o; 
+                    btn.className = 'btn'; 
+                    if (!isAnswered) {
+                        btn.onclick = () => checkAnswer(o); 
+                    } else {
+                        btn.disabled = true;
+                    }
+                    quizOptionsGrid.appendChild(btn); 
+                }); 
+            }
+
+            if (isAnswered) {
+                restoreAnsweredState();
+            }
+            updateQuizNavigation();
+        }
+        
+        function restoreAnsweredState() {
+            const answerData = userAnswers[currentQuestionIndex];
+            if (!answerData) return;
+
+            userInput.disabled = true;
+            hintBtn.classList.add('hidden');
+            speakHintBtn.classList.add('hidden');
+            quizOptionsGrid.querySelectorAll('button').forEach(btn => btn.disabled = true);
+            if (quizType === 'scramble') {
+                scrambleOptionsGrid.innerHTML = '';
+                scrambleBackspaceBtn.disabled = true;
+                scrambleClearBtn.disabled = true;
+            }
+
+            quizResult.innerHTML = answerData.resultHTML;
+            if (answerData.explanationHTML) {
+                quizExplanation.innerHTML = answerData.explanationHTML;
+                quizExplanation.classList.remove('hidden');
+            }
+
+            if (quizType === 'spelling') userInput.value = answerData.userAnswer;
+            if (quizType === 'scramble') scrambleAnswerDisplay.textContent = answerData.userAnswer;
+        }
+
+        function checkAnswer(selectedOption = null) {
+            let userAnswer;
+            if (quizType === 'scramble') {
+                userAnswer = scrambleAnswerDisplay.textContent.trim().toLowerCase();
+            } else {
+                userAnswer = (selectedOption ? selectedOption.trim() : userInput.value.trim()).toLowerCase();
+            }
+            if (!userAnswer) return;
+
+            const q = questions[currentQuestionIndex];
+            let correctAnswer = (quizType === 'eng-to-zh' ? q.chinese : (quizType === 'grammar' || quizType === 'cloze' ? q.answer : q.english)).toLowerCase();
+            
+            userInput.disabled = true; 
+            hintBtn.disabled = true; 
+            speakHintBtn.disabled = true;
+            quizOptionsGrid.querySelectorAll('button').forEach(btn => btn.disabled = true);
+            if (quizType === 'scramble') { 
+                scrambleOptionsGrid.querySelectorAll('button').forEach(b => b.disabled = true); 
+                scrambleBackspaceBtn.disabled = true; 
+                scrambleClearBtn.disabled = true; 
+            }
+
+            const isCorrect = userAnswer === correctAnswer;
+            let resultHTML, explanationHTML = '';
+            
+            if (isCorrect) { 
+                if (!userAnswers[currentQuestionIndex]) { // only add score if it's the first time answering
+                    scoreThisRound += 10;
+                }
+                resultHTML = `<span class="text-green-500">✅ 答對了！</span>`;
+            } else { 
+                resultHTML = `<span class="text-red-500">❌ 答錯了！答案是：${correctAnswer}</span>`; 
+            }
+            quizResult.innerHTML = resultHTML;
+            
+            if (quizType === 'grammar' && q.explanation) {
+                explanationHTML = `<p>${q.explanation}</p>`;
+            } else if (quizType === 'cloze') {
+                explanationHTML = `<p>完整句子：${q.sentence.replace('___', `<b>${correctAnswer}</b>`)}</p>`;
+            }
+
+            if (explanationHTML) {
+                quizExplanation.innerHTML = explanationHTML;
+                quizExplanation.classList.remove('hidden');
+            }
+
+            userAnswers[currentQuestionIndex] = { userAnswer, isCorrect, resultHTML, explanationHTML };
+            updateQuizStats();
+            updateQuizNavigation();
+        }
+
+        function showFinalScore() {
+            const oldScore = gameState.totalScore; 
+            const newScore = oldScore + scoreThisRound;
+            gameState.totalScore = newScore;
+            
+            let newPokemonRewardHTML = '';
+            let earnedPokemonInRound = 0;
+            let availablePokemon = POKEMON_LIST.filter(p => !gameState.collectedPokemon.includes(p.id));
+
+            for (let scoreCheck = Math.floor(oldScore / 50) * 50 + 50; scoreCheck <= newScore; scoreCheck += 50) {
+                 if (availablePokemon.length > 0) {
+                    let newPokemon = availablePokemon.splice(Math.floor(Math.random() * availablePokemon.length), 1)[0];
+                    gameState.collectedPokemon.push(newPokemon.id);
+                    newPokemonRewardHTML += `<div class="text-center p-2 inline-block"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/dream-world/${newPokemon.id}.svg" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${newPokemon.id}.png'" class="w-24 h-24 mx-auto animate-bounce" /><p class="font-bold">${newPokemon.name}</p></div>`;
+                    earnedPokemonInRound++;
+                }
+            }
+            
+            let earnedBadge = null;
+            if (!gameState.completedQuizzes.includes(quizType)) { gameState.completedQuizzes.push(quizType); gameState.collectedBadges.push(quizType); earnedBadge = BADGES[quizType]; }
+            quizTitle.textContent = "測驗結束！"; 
+            const accuracy = questions.length > 0 ? (scoreThisRound / 10) / questions.length : 0;
+            quizPrompt.textContent = `本次得分：${scoreThisRound}分 (答對率: ${Math.round(accuracy * 100)}%)`;
+            checkBtn.classList.add('hidden'); hintBtn.classList.add('hidden'); speakHintBtn.classList.add('hidden'); userInput.classList.add('hidden'); quizOptionsGrid.innerHTML = ''; quizResult.innerHTML = ''; quizContext.classList.add('hidden'); scrambleContainer.classList.add('hidden');
+            pokemonReward.classList.remove('hidden'); 
+            let rewardsHTML = '';
+            if (earnedPokemonInRound > 0) rewardsHTML += `<p class="text-lg font-semibold">🎉 恭喜獲得 ${earnedPokemonInRound} 隻新的寶可夢！</p>${newPokemonRewardHTML}`;
+            if (earnedBadge) rewardsHTML += `<p class="text-lg font-semibold mt-4">首次完成「${QUIZ_TYPES[quizType]}」，<br>你獲得了${earnedBadge.name}！</p><div class="flex justify-center mt-2">${earnedBadge.svg}</div>`;
+            if (rewardsHTML === '') rewardsHTML = `<p class="text-lg font-semibold">再接再厲！繼續挑戰吧！</p>`;
+            pokemonReward.innerHTML = rewardsHTML;
+            saveGameState();
+
+            prevQuestionBtn.classList.add('hidden');
+            nextQuestionBtn.classList.add('hidden');
+            returnHomeBtn.classList.add('hidden');
+            
+            endQuizBtn.textContent = '返回主選單';
+            endQuizBtn.onclick = returnToHome;
+            endQuizBtn.classList.remove('hidden');
+        }
+
+        function returnToHome() {
+            quizContainer.classList.remove('active');
+            showView(mainContent);
+            updateMuseumDisplay();
+        }
+        
+        function startFlashcards() {
+            currentLesson = lessonSelect.value; 
+            if (!hasContent(currentLesson)) {
+                showConfirmModal("抱歉，這個回數目前沒有內容，敬請期待！", () => {});
+                return;
+            }
+            populateFlashcardLessonSelect();
+            flashcardLessonSelect.value = currentLesson;
+            flashcardVocab = [...vocabularies[currentLesson]];
+            if (flashcardVocab.length === 0) return;
+            currentCardIndex = 0; showView(flashcardContainer); displayCard();
+        }
+
+        function displayCard() {
+            const cardData = flashcardVocab[currentCardIndex];
+            flashcard.classList.remove('flipped');
+            setTimeout(() => {
+                flashcardFrontText.textContent = cardData.english;
+                
+                let backHTML = `<p class="flashcard-chinese-def text-center w-full">${cardData.chinese}</p>`;
+                if (cardData.example) {
+                    backHTML += `<div class="flashcard-info-item"><p class="flashcard-info-en"><strong class="font-semibold text-sky-300">例句:</strong> ${cardData.example}</p><p class="flashcard-info-zh">${cardData.example_zh || ''}</p></div>`;
+                }
+                if (cardData.collocation) {
+                    backHTML += `<div class="flashcard-info-item"><p class="flashcard-info-en"><strong class="font-semibold text-sky-300">常用搭配:</strong> ${cardData.collocation}</p><p class="flashcard-info-zh">${cardData.collocation_zh || ''}</p></div>`;
+                }
+                if (cardData.pos_variant) {
+                    backHTML += `<div class="flashcard-info-item"><p class="flashcard-pos-variant"><strong class="font-semibold text-sky-300">詞性變化:</strong> ${cardData.pos_variant}</p></div>`;
+                }
+                flashcardBackText.innerHTML = backHTML;
+
+                flashcardSpeakerBtn.onclick = (e) => speak(cardData.english, e);
+            }, 200);
+            flashcardProgress.textContent = `${currentCardIndex + 1} / ${flashcardVocab.length}`;
+        }
+
+        function nextCard() { currentCardIndex = (currentCardIndex + 1) % flashcardVocab.length; displayCard(); }
+        function prevCard() { currentCardIndex = (currentCardIndex - 1 + flashcardVocab.length) % flashcardVocab.length; displayCard(); }
+        function closeFlashcards() { showView(mainContent); }
+
+        function giveHint() { 
+            const q = questions[currentQuestionIndex];
+            if (quizType === 'spelling') {
+                const correctAnswer = q.english; const currentValue = userInput.value; let revealIndex = currentValue.length; 
+                for(let i=0; i < currentValue.length; i++) { if(currentValue[i].toLowerCase() !== correctAnswer[i].toLowerCase()) { revealIndex = i; break; } } 
+                if (revealIndex < correctAnswer.length) { userInput.value = correctAnswer.substring(0, revealIndex + 1); userInput.focus(); }
+            } else if (quizType === 'scramble') {
+                const correctAnswer = q.english.replace(/\s/g, ''); const currentAnswer = scrambleAnswerDisplay.textContent;
+                if (currentAnswer.length < correctAnswer.length) {
+                    const nextCorrectLetter = correctAnswer[currentAnswer.length];
+                    const letterBtn = Array.from(scrambleOptionsGrid.children).find(btn => btn.textContent.toLowerCase() === nextCorrectLetter.toLowerCase() && !btn.disabled);
+                    if (letterBtn) letterBtn.click();
+                }
+            }
+        }
+
+        function giveSpeakHint() {
+            if (quizType !== 'spelling' && quizType !== 'scramble') return;
+            const correctAnswer = questions[currentQuestionIndex].english, letters = correctAnswer.replace(/\s/g, '').split(''); 
+            let letterIndex = 0;
+            if (synth.speaking) synth.cancel();
+            function speakNextLetter() {
+                if (letterIndex >= letters.length) return;
+                const letter = letters[letterIndex], u = new SpeechSynthesisUtterance(letter);
+                u.voice = getBestVoice(); u.rate = 0.75; u.pitch = 1.1;
+                u.onend = () => { letterIndex++; setTimeout(speakNextLetter, 200); };
+                synth.speak(u);
+            }
+            speakNextLetter();
+        }
+
+        function updateHintButtonUI() { hintBtn.textContent = '提示'; hintBtn.disabled = false; }
+        function shuffle(a) {
+            let b = [...a];
+            for (let i = b.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [b[i], b[j]] = [b[j], b[i]];
+            }
+            return b;
+        }
+        function generateOptions(s, k, a) { let o = [a]; let d = shuffle(s.filter(i => i[k] !== a && i.english !== a)).slice(0, 3); d.forEach(i => o.push(i[k])); return shuffle(o); }
+        function handleKeyPress(e) { if (e.key === 'Enter' && !checkBtn.classList.contains('hidden')) checkAnswer(); }
+        function updateQuizStats() { currentQDisplay.textContent = currentQuestionIndex + 1 > questions.length ? questions.length : currentQuestionIndex + 1; correctAnswersDisplay.textContent = scoreThisRound; }
+        let confirmCallback = null;
+        function showConfirmModal(m, c) { confirmMessage.textContent = m; confirmCallback = c; confirmModal.classList.add('show'); }
+        function hideConfirmModal() { confirmModal.classList.remove('show'); confirmCallback = null; }
+        
+        function updateQuizNavigation() {
+            const isAnswered = userAnswers[currentQuestionIndex] !== undefined;
+
+            // Show main navigation buttons
+            prevQuestionBtn.classList.remove('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+
+            // Disable/Enable buttons based on state
+            prevQuestionBtn.disabled = currentQuestionIndex === 0;
+            nextQuestionBtn.disabled = currentQuestionIndex === questions.length - 1;
+
+            // Hide/show check button
+            checkBtn.classList.toggle('hidden', isAnswered);
+
+            // Logic for "Abandon" vs "Finish" button
+            const allAnswered = userAnswers.every(answer => answer !== undefined);
+            if (allAnswered) {
+                endQuizBtn.classList.remove('hidden');
+                returnHomeBtn.classList.add('hidden');
+            } else {
+                endQuizBtn.classList.add('hidden');
+                returnHomeBtn.classList.remove('hidden');
+            }
+        }
+
+        function populateLessonSelect(selectElement) {
+            selectElement.innerHTML = '';
+            // Dynamic lesson count based on vocabulary keys
+            const maxRounds = getRoundCount();
+            for (let i = 1; i <= maxRounds; i++) {
+                const option = document.createElement('option');
+                option.value = `round${i}`;
+                let text = `第 ${i} 回`;
+                if (!hasContent(`round${i}`)) {
+                   text += ' (尚未開放)';
+                }
+                option.textContent = text;
+                selectElement.appendChild(option);
+            }
+        }
+
+        function populateFlashcardLessonSelect() {
+            populateLessonSelect(flashcardLessonSelect);
+        }
+
+        function renderNavs() {
+            quizOptionsContainer.innerHTML = ''; 
+            persistentNav.innerHTML = '';
+            
+            const allButtonsConfig = [
+                // Learning Tools
+                { id: 'show-vocab-list-btn', text: '單字列表', handler: showVocabList, class: 'btn-secondary', isTool: true },
+                { id: 'start-flashcards-btn', text: '單字閃卡', handler: startFlashcards, class: 'btn-secondary', isTool: true },
+                { id: 'generate-sheet-btn', text: '生成複習卷', handler: showSheetConfig, class: 'btn-accent', isTool: true },
+                // Quizzes
+                { id: 'eng-to-zh', text: QUIZ_TYPES['eng-to-zh'], handler: () => startQuiz('eng-to-zh'), class: 'btn', isTool: false },
+                { id: 'zh-to-eng', text: QUIZ_TYPES['zh-to-eng'], handler: () => startQuiz('zh-to-eng'), class: 'btn', isTool: false },
+                { id: 'spelling', text: QUIZ_TYPES['spelling'], handler: () => startQuiz('spelling'), class: 'btn', isTool: false },
+                { id: 'scramble', text: QUIZ_TYPES['scramble'], handler: () => startQuiz('scramble'), class: 'btn', isTool: false },
+                { id: 'grammar', text: QUIZ_TYPES['grammar'], handler: () => startQuiz('grammar'), class: 'btn', isTool: false },
+                { id: 'cloze', text: QUIZ_TYPES['cloze'], handler: () => startQuiz('cloze'), class: 'btn', isTool: false },
+                { id: 'wordMatch', text: QUIZ_TYPES['wordMatch'], handler: () => startMatchingGame('wordMatch'), class: 'btn', isTool: false },
+            ];
+            
+            allButtonsConfig.filter(item => !item.isTool).forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = item.class;
+                btn.textContent = item.text;
+                btn.onclick = item.handler;
+                quizOptionsContainer.appendChild(btn);
+            });
+
+            allButtonsConfig.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = item.class + ' nav-btn !py-2 !px-3 !text-xs';
+                btn.textContent = item.text;
+                btn.dataset.type = item.id;
+                btn.onclick = item.handler;
+                persistentNav.appendChild(btn);
+            });
+
+            const homeBtn = document.createElement('button'); 
+            homeBtn.className = 'btn nav-btn btn-accent !py-2 !px-3 !text-xs'; 
+            homeBtn.textContent = '回首頁';
+            homeBtn.onclick = returnToHome;
+            persistentNav.prepend(homeBtn);
+        }
+
+        function startMatchingGame() {
+            quizType = 'wordMatch';
+            currentLesson = lessonSelect.value;
+            if (!hasContent(currentLesson)) {
+                showConfirmModal("抱歉，這個回數目前沒有內容，敬請期待！", () => {});
+                return;
+            }
+            scoreThisRound = 0;
+            pairsToMatch = 8;
+            const selectedPairs = shuffle(vocabularies[currentLesson]).slice(0, pairsToMatch);
+            if(selectedPairs.length < pairsToMatch) { showConfirmModal("抱歉，這個單元沒有足夠的題目來玩配對遊戲。", () => {}); return; }
+            let cards = [];
+            selectedPairs.forEach((pair, index) => {
+                cards.push({ id: index, type: 'en', text: pair.english }); 
+                cards.push({ id: index, type: 'zh', text: pair.chinese });
+            });
+            
+            populateLessonSelect(matchingLessonSelect);
+            matchingLessonSelect.value = currentLesson;
+            showView(matchingContainer);
+            document.querySelectorAll('#persistent-nav .nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'wordMatch'));
+            matchingSummary.classList.add('hidden'); endMatchingGameBtn.classList.add('hidden');
+            matchingTitle.textContent = QUIZ_TYPES['wordMatch']; 
+            totalPairsDisplay.textContent = pairsToMatch; 
+            pairsFound = 0; 
+            pairsFoundDisplay.textContent = pairsFound; 
+            matchingScoreDisplay.textContent = scoreThisRound;
+            matchingGrid.innerHTML = ''; 
+            matchingGrid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-4 my-4';
+            shuffle(cards).forEach(cardData => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('match-card'); cardElement.dataset.id = cardData.id; cardElement.dataset.type = cardData.type;
+                cardElement.textContent = cardData.text; matchingGrid.appendChild(cardElement);
+            });
+        }
+        
+        function handleCardClick(e) {
+            const clickedCard = e.target.closest('.match-card');
+            if (!clickedCard || lockBoard || clickedCard.classList.contains('matched')) return;
+            clickedCard.classList.add('selected');
+            if (!firstCard) { firstCard = clickedCard; return; }
+            lockBoard = true;
+            if (firstCard.dataset.id === clickedCard.dataset.id && firstCard.dataset.type !== clickedCard.dataset.type) {
+                scoreThisRound += 10; pairsFound++;
+                matchingScoreDisplay.textContent = scoreThisRound; pairsFoundDisplay.textContent = pairsFound;
+                setTimeout(() => {
+                    firstCard.classList.add('matched'); clickedCard.classList.add('matched');
+                    firstCard.classList.remove('selected'); clickedCard.classList.remove('selected');
+                    if (pairsFound === pairsToMatch) showMatchingFinalScore();
+                    firstCard = null; lockBoard = false;
+                }, 500);
+            } else {
+                firstCard.classList.add('mismatched'); clickedCard.classList.add('mismatched');
+                setTimeout(() => {
+                    firstCard.classList.remove('selected', 'mismatched'); clickedCard.classList.remove('selected', 'mismatched');
+                    firstCard = null; lockBoard = false;
+                }, 1000);
+            }
+        }
+
+        function showMatchingFinalScore() {
+            const oldScore = gameState.totalScore; 
+            const newScore = oldScore + scoreThisRound;
+            gameState.totalScore = newScore;
+
+            let newPokemonRewardHTML = '';
+            let earnedPokemonInRound = 0;
+            let availablePokemon = POKEMON_LIST.filter(p => !gameState.collectedPokemon.includes(p.id));
+
+            for (let scoreCheck = Math.floor(oldScore / 50) * 50 + 50; scoreCheck <= newScore; scoreCheck += 50) {
+                 if (availablePokemon.length > 0) {
+                    let newPokemon = availablePokemon.splice(Math.floor(Math.random() * availablePokemon.length), 1)[0];
+                    gameState.collectedPokemon.push(newPokemon.id);
+                    newPokemonRewardHTML += `<div class="text-center p-2 inline-block"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/dream-world/${newPokemon.id}.svg" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${newPokemon.id}.png'" class="w-24 h-24 mx-auto animate-bounce" /><p class="font-bold">${newPokemon.name}</p></div>`;
+                    earnedPokemonInRound++;
+                }
+            }
+
+            let earnedBadge = null;
+            if (!gameState.completedQuizzes.includes(quizType)) { gameState.completedQuizzes.push(quizType); gameState.collectedBadges.push(quizType); earnedBadge = BADGES[quizType]; }
+            matchingSummary.classList.remove('hidden');
+            matchingGrid.innerHTML = `<p class="col-span-full text-2xl font-bold">遊戲結束！本次得分: ${scoreThisRound}分</p>`;
+            let rewardsHTML = '';
+            if (earnedPokemonInRound > 0) rewardsHTML += `<p class="text-lg font-semibold">🎉 恭喜獲得 ${earnedPokemonInRound} 隻新的寶可夢！</p>${newPokemonRewardHTML}`;
+            if (earnedBadge) rewardsHTML += `<p class="text-lg font-semibold mt-4">首次完成「${QUIZ_TYPES[quizType]}」，<br>你獲得了${earnedBadge.name}！</p><div class="flex justify-center mt-2">${earnedBadge.svg}</div>`;
+            if (rewardsHTML === '') rewardsHTML = `<p class="text-lg font-semibold">再接再厲！繼續挑戰吧！</p>`;
+            matchingSummary.innerHTML = rewardsHTML;
+            saveGameState();
+            endMatchingGameBtn.classList.remove('hidden');
+        }
+
+        function showVocabList() {
+            currentLesson = lessonSelect.value;
+            if (!hasContent(currentLesson)) {
+                showConfirmModal("抱歉，這個回數目前沒有內容。", () => {});
+                return;
+            }
+            const vocab = vocabularies[currentLesson];
+            let listHTML = `
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold text-purple-700 font-poppins">第 ${currentLesson.replace('round', '')} 回 - 單字列表</h2>
+                        <button id="close-vocab-list-btn" class="btn btn-secondary !py-2 !px-4">返回主選單</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-indigo-100">
+                                    <th class="p-3 font-bold uppercase text-gray-600 border border-gray-300 w-12 text-center">#</th>
+                                    <th class="p-3 font-bold uppercase text-gray-600 border border-gray-300">英文</th>
+                                    <th class="p-3 font-bold uppercase text-gray-600 border border-gray-300">中文</th>
+                                    <th class="p-3 font-bold uppercase text-gray-600 border border-gray-300 text-center">發音</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${vocab.map((v, index) => `
+                                    <tr class="hover:bg-gray-100">
+                                        <td class="p-3 border border-gray-200 text-center">${index + 1}</td>
+                                        <td class="p-3 border border-gray-200">${v.english}</td>
+                                        <td class="p-3 border border-gray-200">${v.chinese}</td>
+                                        <td class="p-3 border border-gray-200 text-center">
+                                            <button onclick="speak('${v.english.replace(/'/g, "\\'")}', event)" class="speaker-btn">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            vocabListContainer.innerHTML = listHTML;
+            showView(vocabListContainer);
+            document.getElementById('close-vocab-list-btn').onclick = returnToHome;
+        }
+
+        // --- UPDATED SHEET GENERATION LOGIC ---
+
+        function showSheetConfig() {
+            roundCheckboxes.innerHTML = '';
+            // Dynamic lesson count for sheet config
+            const maxRounds = getRoundCount();
+            for (let i = 1; i <= maxRounds; i++) {
+                const roundKey = `round${i}`;
+                // Only show rounds that have content
+                if (hasContent(roundKey, 'vocab')) {
+                    const wrapper = document.createElement('label');
+                    wrapper.className = 'checkbox-wrapper';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = roundKey;
+                    checkbox.id = `check-${roundKey}`;
+                    // Check current selected lesson by default
+                    if (roundKey === lessonSelect.value) checkbox.checked = true;
+
+                    const label = document.createElement('span');
+                    label.textContent = `第 ${i} 回`;
+
+                    wrapper.appendChild(checkbox);
+                    wrapper.appendChild(label);
+                    roundCheckboxes.appendChild(wrapper);
+                }
+            }
+            sheetConfigModal.classList.add('show');
+        }
+
+        function generateMixedSheet() {
+            const selectedCheckboxes = Array.from(document.querySelectorAll('#round-checkboxes input:checked'));
+            if (selectedCheckboxes.length === 0) {
+                alert("請至少選擇一個回數！");
+                return;
+            }
+
+            const selectedRounds = selectedCheckboxes.map(cb => cb.value);
+            let fullSheetHTML = "";
+
+            // Loop through each selected round to generate a separate page for each
+            selectedRounds.forEach((roundKey) => {
+                const lessonNum = roundKey.replace('round', '');
+                const poolVocab = vocabularies[roundKey] || [];
+                const poolCloze = clozeQuestions[roundKey] || [];
+                const allVocabEnglish = poolVocab.map(v => v.english);
+
+                // Ensure we have enough questions for 5 per section
+                if (poolVocab.length < 5) {
+                    fullSheetHTML += `<div class="print-page" style="page-break-after: always; padding: 20px; display: flex; align-items: center; justify-content: center; height: 100vh;">
+                        <p>第 ${lessonNum} 回題庫不足 (少於5題)，無法生成完整頁面。</p>
+                    </div>`;
+                    return;
+                }
+
+                const qCount = 5; // Fixed 5 questions per section as requested
+                
+                const zhToEngQuestions = shuffle([...poolVocab]).slice(0, qCount);
+                const engToZhQuestions = shuffle([...poolVocab]).slice(0, qCount); // Shuffle again for variety, though might overlap
+                const clozeQ = shuffle([...poolCloze]).slice(0, Math.min(qCount, poolCloze.length));
+
+                // Generate Questions HTML - Adjusted margins and line-heights for compactness
+                let zhToEngHTML = `
+                    <h3 style="font-size: 16px; font-weight: bold; margin-top: 5px; border-bottom: 1px solid #333; padding-bottom: 2px;">一、中翻英 (5題)</h3>
+                    <ol style="margin-left: 20px; margin-top: 5px; font-size: 15px; line-height: 1.6;">
+                        ${zhToEngQuestions.map(q => `<li>${q.chinese}：_________________________</li>`).join('')}
+                    </ol>`;
+                
+                let engToZhHTML = `
+                    <h3 style="font-size: 16px; font-weight: bold; margin-top: 15px; border-bottom: 1px solid #333; padding-bottom: 2px;">二、英翻中 (5題)</h3>
+                    <ol style="margin-left: 20px; margin-top: 5px; font-size: 15px; line-height: 1.6;">
+                        ${engToZhQuestions.map(q => `<li>${q.english}：_________________________</li>`).join('')}
+                    </ol>`;
+
+                let clozeHTML = "";
+                if (clozeQ.length > 0) {
+                    clozeHTML = `
+                        <h3 style="font-size: 16px; font-weight: bold; margin-top: 15px; border-bottom: 1px solid #333; padding-bottom: 2px;">三、單字克漏字 (${clozeQ.length}題)</h3>
+                        <ol style="margin-left: 20px; margin-top: 5px; font-size: 15px;">
+                            ${clozeQ.map(q => {
+                                let options = [q.answer];
+                                let distractors = shuffle(allVocabEnglish.filter(w => w !== q.answer)).slice(0, 3);
+                                distractors.forEach(d => options.push(d));
+                                options = shuffle(options);
+                                return `
+                                <li style="margin-bottom: 8px;">
+                                    <p style="margin-bottom: 2px;">${q.sentence.replace('___', '_____')}</p>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px; font-size: 14px;">
+                                        ${options.map((opt, i) => `<span>(${String.fromCharCode(65 + i)}) ${opt}</span>`).join('')}
+                                    </div>
+                                </li>`
+                            }).join('')}
+                        </ol>
+                    `;
+                } else {
+                    clozeHTML = `<p style="margin-top: 15px;">本回無克漏字題目。</p>`;
+                }
+
+                // Generate Answers HTML (Hidden by default in print via class)
+                let zhToEngAnswersHTML = `
+                    <h4 style="font-weight: bold; margin-top: 5px; font-size: 14px;">一、中翻英解答</h4>
+                    <ol style="list-style-type: decimal; margin-left: 20px; font-size: 14px;">${zhToEngQuestions.map(q => `<li>${q.english}</li>`).join('')}</ol>`;
+                
+                let engToZhAnswersHTML = `
+                    <h4 style="font-weight: bold; margin-top: 5px; font-size: 14px;">二、英翻中解答</h4>
+                    <ol style="list-style-type: decimal; margin-left: 20px; font-size: 14px;">${engToZhQuestions.map(q => `<li>${q.chinese}</li>`).join('')}</ol>`;
+                
+                let clozeAnswersHTML = "";
+                if (clozeQ.length > 0) {
+                    clozeAnswersHTML = `
+                    <h4 style="font-weight: bold; margin-top: 5px; font-size: 14px;">三、克漏字解答</h4>
+                    <ol style="list-style-type: decimal; margin-left: 20px; font-size: 14px;">${clozeQ.map(q => `<li>${q.answer}</li>`).join('')}</ol>`;
+                }
+
+                // Construct the single page content
+                // Updated: Header layout is now flex row to save vertical space
+                // Reduced padding from 40px to 25px top/bottom
+                fullSheetHTML += `
+                    <div class="print-page" style="page-break-after: always; padding: 25px 40px; box-sizing: border-box; min-height: 95vh; position: relative;">
+                        
+                        <!-- Compact Header Row -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid black; padding-bottom: 8px; margin-bottom: 10px;">
+                            <h2 style="font-size: 20px; font-weight: bold; margin: 0;">高中五合一閱讀 Pro (第 ${lessonNum} 回)</h2>
+                            <div style="font-size: 16px; margin: 0;">姓名：__________________ &nbsp;&nbsp; 日期：____/____</div>
+                        </div>
+                        
+                        ${zhToEngHTML}
+                        ${engToZhHTML}
+                        ${clozeHTML}
+
+                        <details class="no-print" style="margin-top: 30px; border-top: 1px dashed #ccc; padding-top: 10px;">
+                            <summary style="cursor: pointer; font-weight: bold; color: blue;">顯示此頁解答 (列印時會自動隱藏)</summary>
+                            <div style="background-color: #f9f9f9; padding: 10px; margin-top: 5px; border-radius: 8px; font-size: 14px;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                                    <div>${zhToEngAnswersHTML}</div>
+                                    <div>${engToZhAnswersHTML}</div>
+                                    <div>${clozeAnswersHTML}</div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                `;
+            });
+            
+            sheetContent.innerHTML = fullSheetHTML;
+            sheetConfigModal.classList.remove('show');
+            sheetModal.classList.add('show');
+        }
+
+        function openPrintWindow() {
+            const printWindow = window.open('', '_blank');
+            const content = sheetContent.innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="zh-Hant">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>列印試卷</title>
+                    <link rel="preconnect" href="https://fonts.googleapis.com">
+                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+                    <style>
+                        body { 
+                            font-family: 'Noto Sans TC', sans-serif; 
+                            margin: 0; 
+                            padding: 0; 
+                            background-color: white;
+                            color: black;
+                        }
+                        .print-page {
+                            width: 100%;
+                            max-width: 210mm; /* A4 width approx */
+                            margin: 0 auto;
+                        }
+                        @media print {
+                            body { margin: 0; padding: 0; }
+                            .no-print { display: none !important; }
+                            .print-page {
+                                page-break-after: always;
+                                height: 100vh; /* Force full height */
+                                width: 100%;
+                                max-width: none;
+                                margin: 0;
+                            }
+                            .print-page:last-child {
+                                page-break-after: auto;
+                            }
+                        }
+                        /* Basic Resets for clean print */
+                        h2, h3, p, ol, li { margin: 0; padding: 0; }
+                        ol { list-style-position: inside; }
+                    </style>
+                </head>
+                <body>
+                    ${content}
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                            }, 500);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateLessonSelect(lessonSelect);
+            renderNavs();
+            document.getElementById('show-vocab-list-btn').onclick = showVocabList;
+            document.getElementById('start-flashcards-btn').onclick = startFlashcards;
+            document.getElementById('generate-sheet-btn').onclick = showSheetConfig; // Changed handler
+            
+            soundToggleBtn.onclick = toggleSound;
+            openMuseumBtn.onclick = () => { showView(museumContainer); updateMuseumDisplay(); };
+            closeMuseumBtn.onclick = returnToHome;
+            endQuizBtn.onclick = showFinalScore;
+            returnHomeBtn.onclick = () => showConfirmModal("確定要放棄這次的測驗嗎？分數將不會被計算。", returnToHome);
+            checkBtn.onclick = () => checkAnswer(); 
+            nextQuestionBtn.onclick = () => { currentQuestionIndex++; showQuestion(); };
+            prevQuestionBtn.onclick = () => { currentQuestionIndex--; showQuestion(); };
+            hintBtn.onclick = giveHint;
+            speakHintBtn.onclick = giveSpeakHint;
+            confirmCancel.onclick = hideConfirmModal;
+            confirmOk.onclick = () => { if(confirmCallback) confirmCallback(); hideConfirmModal(); };
+            closeSheetModalBtn.onclick = () => sheetModal.classList.remove('show');
+            
+            // Updated Print Handler
+            printSheetBtn.onclick = openPrintWindow;
+            
+            // Sheet Config Handlers
+            cancelSheetConfigBtn.onclick = () => sheetConfigModal.classList.remove('show');
+            confirmGenerateSheetBtn.onclick = generateMixedSheet;
+            selectAllRoundsBtn.onclick = () => document.querySelectorAll('#round-checkboxes input').forEach(cb => cb.checked = true);
+            deselectAllRoundsBtn.onclick = () => document.querySelectorAll('#round-checkboxes input').forEach(cb => cb.checked = false);
+
+            document.getElementById('close-flashcards-btn').onclick = closeFlashcards;
+            nextCardBtn.onclick = nextCard;
+            prevCardBtn.onclick = prevCard;
+            
+            flashcardLessonSelect.addEventListener('change', (e) => {
+                const newLesson = e.target.value;
+                if (hasContent(newLesson)) {
+                    flashcardVocab = [...vocabularies[newLesson]];
+                    currentCardIndex = 0;
+                    displayCard();
+                }
+            });
+
+            quizLessonSelect.addEventListener('change', (e) => {
+                const newLesson = e.target.value;
+                showConfirmModal(
+                    `確定要切換到第 ${newLesson.replace('round', '')} 回嗎？目前的測驗進度將會遺失。`,
+                    () => { // OK callback
+                        lessonSelect.value = newLesson;
+                        _startQuizInternal(quizType);
+                    }
+                );
+
+                const originalCancelHandler = confirmCancel.onclick;
+                confirmCancel.onclick = () => {
+                    e.target.value = currentLesson; 
+                    originalCancelHandler();
+                    confirmCancel.onclick = originalCancelHandler;
+                };
+            });
+
+            matchingLessonSelect.addEventListener('change', (e) => {
+                const newLesson = e.target.value;
+                 showConfirmModal(
+                    `確定要切換到第 ${newLesson.replace('round', '')} 回嗎？目前的遊戲進度將會遺失。`,
+                    () => { // OK callback
+                        lessonSelect.value = newLesson;
+                        startMatchingGame();
+                    }
+                );
+
+                const originalCancelHandler = confirmCancel.onclick;
+                confirmCancel.onclick = () => {
+                    e.target.value = currentLesson;
+                    originalCancelHandler();
+                    confirmCancel.onclick = originalCancelHandler;
+                };
+            });
+
+            matchingGrid.addEventListener('click', handleCardClick);
+            endMatchingGameBtn.onclick = returnToHome;
+            
+            scrambleBackspaceBtn.onclick = () => {
+                if (scrambleAnswerDisplay.textContent.length > 0) {
+                    scrambleAnswerDisplay.textContent = scrambleAnswerDisplay.textContent.slice(0, -1);
+                    const lastButton = currentAnswerButtons.pop();
+                    if (lastButton) lastButton.disabled = false;
+                }
+            };
+            scrambleClearBtn.onclick = () => {
+                scrambleAnswerDisplay.textContent = '';
+                currentAnswerButtons.forEach(b => b.disabled = false);
+                currentAnswerButtons = [];
+            };
+            loadGameState();
+            showView(mainContent);
+        });
+    </script>
+</body>
+</html>
